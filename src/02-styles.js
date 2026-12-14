@@ -428,5 +428,55 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
   .ptabs .tab span.ico+*{display:inline}
   .famhead{padding:10px 12px}
 }
+
+/* v1.2: currency picker, rating levels, more reward animations */
+.curbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:16px;background:var(--kq-input);border:1px solid var(--kq-line);text-align:left}
+.curbtn .curic{font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--kq-glass2)}
+.curbtn b{display:block;font-weight:900;font-size:16px}
+.curbtn small{display:block;color:var(--kq-sub);font-weight:700;font-size:12px}
+.curbtn .ico{width:18px;height:18px;opacity:.6}
+.curpre{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.curpre button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:var(--kq-glass);border:1px solid var(--kq-line);font-weight:850;font-size:13px}
+.curpre button span{font-size:28px}
+.curpre button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.curprev{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;padding:10px;border-radius:999px;background:var(--kq-glass2);font-weight:900;font-size:18px}
+.curprev span{font-size:24px}
+.grades.stars{grid-template-columns:repeat(5,1fr)}
+.grades.stars .gcell span{color:var(--kq-gold);letter-spacing:-1px}
+.levels{display:flex;flex-direction:column;gap:8px}
+.lvrow{display:flex;align-items:center;gap:8px}
+.lvrow .lvb{width:76px;flex:none;text-align:center}
+.plusl{font-weight:900;color:var(--kq-gold)}
+.gpick.stars{grid-template-columns:1fr}
+.gpick.stars button,.gpick.custom button{flex-direction:row;justify-content:space-between;padding:12px 16px}
+.gpick.stars b{font-size:22px;color:var(--kq-gold);letter-spacing:1px}
+.gpick.custom{grid-template-columns:1fr}
+.gpick.custom b{font-size:17px;text-align:left}
+.media[class*="fx-"] img,.media[class*="fx-"] .em{will-change:transform}
+.media.fx-bounce img,.media.fx-bounce .em,.big.fx-bounce{animation:kqfx-bounce 1.6s cubic-bezier(.3,0,.3,1) infinite}
+.media.fx-swing img,.media.fx-swing .em,.big.fx-swing{animation:kqfx-swing 2.6s ease-in-out infinite;transform-origin:50% 0}
+.media.fx-shake img,.media.fx-shake .em,.big.fx-shake{animation:kqfx-shake 2.8s linear infinite}
+.media.fx-jelly img,.media.fx-jelly .em,.big.fx-jelly{animation:kqfx-jelly 2.2s ease-in-out infinite}
+.media.fx-tada img,.media.fx-tada .em,.big.fx-tada{animation:kqfx-tada 2.6s ease-in-out infinite}
+.media.fx-heartbeat img,.media.fx-heartbeat .em,.big.fx-heartbeat{animation:kqfx-heart 1.5s ease-in-out infinite}
+.media.fx-zoom img,.media.fx-zoom .em,.big.fx-zoom{animation:kqfx-zoom 3.4s ease-in-out infinite}
+.media.fx-flip img,.media.fx-flip .em,.big.fx-flip{animation:kqfx-flip 3.6s ease-in-out infinite}
+.media.fx-rocket img,.media.fx-rocket .em,.big.fx-rocket{animation:kqfx-rocket 3s ease-in infinite}
+.media.fx-glow img,.media.fx-glow .em,.big.fx-glow{animation:kqfx-glow2 2.4s ease-in-out infinite}
+.media.fx-rainbow img,.media.fx-rainbow .em,.big.fx-rainbow{animation:kqfx-rainbow 4s linear infinite}
+.media.fx-rainbow .mbg{animation:kqfx-rainbow 4s linear infinite}
+.media.fx-shine::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:kqfx-shine 2.8s ease-in-out infinite}
+@keyframes kqfx-bounce{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-16%) scale(.96,1.04)}55%{transform:translateY(0) scale(1.06,.94)}65%{transform:translateY(-4%)}}
+@keyframes kqfx-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes kqfx-shake{0%,70%,100%{transform:translateX(0)}72%,76%,80%,84%{transform:translateX(-4%)}74%,78%,82%,86%{transform:translateX(4%)}}
+@keyframes kqfx-jelly{0%,100%{transform:scale(1,1)}25%{transform:scale(1.12,.88)}40%{transform:scale(.9,1.1)}55%{transform:scale(1.05,.95)}70%{transform:scale(.98,1.02)}}
+@keyframes kqfx-tada{0%,55%,100%{transform:scale(1) rotate(0)}10%,15%{transform:scale(.9) rotate(-4deg)}20%,30%,40%{transform:scale(1.12) rotate(4deg)}25%,35%,45%{transform:scale(1.12) rotate(-4deg)}}
+@keyframes kqfx-heart{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.14)}20%{transform:scale(1.02)}}
+@keyframes kqfx-zoom{0%,100%{transform:scale(.92)}50%{transform:scale(1.12)}}
+@keyframes kqfx-flip{0%,35%{transform:perspective(400px) rotateY(0)}65%,100%{transform:perspective(400px) rotateY(360deg)}}
+@keyframes kqfx-rocket{0%{transform:translateY(8%)}70%{transform:translateY(-6%)}85%{transform:translateY(-60%);opacity:0}86%{transform:translateY(60%);opacity:0}100%{transform:translateY(8%);opacity:1}}
+@keyframes kqfx-glow2{0%,100%{filter:drop-shadow(0 0 0 rgba(167,139,250,0))}50%{filter:drop-shadow(0 0 18px rgba(167,139,250,.95)) drop-shadow(0 0 30px rgba(236,72,153,.6))}}
+@keyframes kqfx-rainbow{to{filter:hue-rotate(360deg)}}
+@keyframes kqfx-shine{0%,40%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `;

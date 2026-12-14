@@ -1,5 +1,5 @@
 /* KidQuest card – https://github.com/Snake-23/kidquest */
-const KQ_VERSION = "1.1.0";
+const KQ_VERSION = "1.2.0";
 
 const KQ_I18N = {
   de: {
@@ -54,7 +54,7 @@ const KQ_I18N = {
     delivery_hint: "An: Das Kind holt die Belohnung bei {parents} ab. Aus: Die Belohnung gilt sofort, z. B. Bildschirmzeit.",
     purchases: "Käufe", clear_history: "Verlauf leeren", clear_q: "Verlauf und erledigte Käufe löschen?",
     all_kids: "Alle",
-    s_game: "Spielregeln", s_currency: "Währung", s_currency_name: "Name", s_currency_icon: "Emoji",
+    s_game: "Regeln & Abläufe", s_currency: "Währung", s_currency_name: "Name", s_currency_icon: "Emoji",
     s_approval: "Eltern bestätigen erledigte Aufgaben", s_kid_undo: "Kinder dürfen „Erledigt“ zurücknehmen",
     s_shop_lock: "Shop erst nach allen Pflichtaufgaben", s_carry: "Unerledigtes in den nächsten Tag mitnehmen",
     s_day_start: "Neuer Tag beginnt um", s_streak_days: "Serien-Bonus alle … Tage (0 = aus)",
@@ -93,7 +93,7 @@ const KQ_I18N = {
     ed_theme_auto: "Automatisch", ed_theme_dark: "Dunkel (Aurora)", ed_theme_light: "Hell",
     grade: "Note", grade_q: "Welche Note gab es?", grade_bonus_upto: "Notenbonus bis {n}",
     grade_names: ["sehr gut", "gut", "befriedigend", "ausreichend", "mangelhaft", "ungenügend"],
-    approve_no_grade: "Ohne Note freigeben", approved: "Freigegeben ✓",
+    approve_no_grade: "Ohne Note freigeben", approve_no_rating: "Ohne Bewertung freigeben", approved: "Freigegeben ✓",
     grading: "Bonus je nach Note", grading_hint: "Beim Freigeben wählst du die Note, z. B. für ein Arbeitsblatt oder einen Test. Diese Aufgabe wartet deshalb immer auf deine Freigabe.",
     grading_bonus_hint: "Zusätzliche {cur} zu den normalen Punkten.",
     slots_hint: "Mehrere möglich, z. B. morgens und abends Zähne putzen.",
@@ -112,6 +112,18 @@ const KQ_I18N = {
     e_entity_required: "Bitte wähle aus, was verbunden werden soll.", e_anim_too_large: "Animierte Bilder dürfen höchstens 2,8 MB groß sein.",
     s_parent_title: "So nennen euch die Kinder", parents_default: "Mama oder Papa",
     s_notify_persistent: "In Home Assistant (Glocke in der Seitenleiste)", s_notify_persistent_hint: "Funktioniert immer, auch ohne Handy-App.",
+    cur_change: "Tippen, um Symbol und Namen zu ändern", cur_own_icon: "Oder ein eigenes Symbol wählen",
+    cur_presets: [["⭐", "Sterne"], ["🪙", "Münzen"], ["💎", "Diamanten"], ["🏅", "Punkte"], ["🍀", "Kleeblätter"], ["❤️", "Herzen"], ["🍪", "Kekse"], ["⚽", "Bälle"], ["🏆", "Pokale"], ["⚡", "Blitze"]],
+    bonus_upto: "Bonus bis {n}", rate_q: "Wie gut wurde es gemacht?", rating_short: "Bewertung",
+    rating_title: "Bonus je nach Bewertung", rating_none: "Kein Bonus", rating_grade: "Schulnote", rating_stars: "Sterne 1–5", rating_custom: "Eigene Stufen",
+    rating_hint_none: "Für Aufgaben, bei denen es auf die Qualität ankommt: Beim Freigeben bewertest du, und KidQuest gibt automatisch Extrapunkte.",
+    rating_hint_grade: "Für Arbeitsblätter und Tests. Beim Freigeben tippst du die Note an und es gibt zusätzliche {cur} zu den normalen Punkten.",
+    rating_hint_stars: "Für alles, was man nicht benoten kann, z. B. Zimmer aufräumen oder Tisch decken. Beim Freigeben vergibst du 1 bis 5 Sterne.",
+    rating_hint_custom: "Lege eigene Stufen mit Namen fest, z. B. „Ohne Erinnerung“ oder „Blitzblank“. Beim Freigeben wählst du eine davon.",
+    stars_names: ["super", "sehr gut", "gut", "geht so", "ausbaufähig"],
+    level_ph: "z. B. Ohne Erinnerung", level_add: "Stufe hinzufügen", e_levels_required: "Bitte lege mindestens eine Stufe mit Namen an.",
+    anim_bounce: "Hüpfen", anim_swing: "Pendeln", anim_shake: "Zittern", anim_jelly: "Wabbeln", anim_tada: "Tadaa", anim_heartbeat: "Herzschlag",
+    anim_zoom: "Zoomen", anim_flip: "Wenden", anim_rocket: "Abheben", anim_glow: "Leuchten", anim_shine: "Glanz", anim_rainbow: "Regenbogen",
   },
   en: {
     morning: "Good morning", hello: "Hi", evening: "Good evening",
@@ -165,7 +177,7 @@ const KQ_I18N = {
     delivery_hint: "On: the child picks the reward up from {parents}. Off: the reward applies instantly, e.g. screen time.",
     purchases: "Purchases", clear_history: "Clear history", clear_q: "Delete history and completed purchases?",
     all_kids: "All",
-    s_game: "Rules", s_currency: "Currency", s_currency_name: "Name", s_currency_icon: "Emoji",
+    s_game: "Rules & routines", s_currency: "Currency", s_currency_name: "Name", s_currency_icon: "Emoji",
     s_approval: "Parents approve completed quests", s_kid_undo: "Kids may undo “done”",
     s_shop_lock: "Shop opens after all required quests", s_carry: "Carry unfinished quests to the next day",
     s_day_start: "A new day starts at", s_streak_days: "Streak bonus every … days (0 = off)",
@@ -204,7 +216,7 @@ const KQ_I18N = {
     ed_theme_auto: "Automatic", ed_theme_dark: "Dark (aurora)", ed_theme_light: "Light",
     grade: "Grade", grade_q: "Which grade was it?", grade_bonus_upto: "grade bonus up to {n}",
     grade_names: ["excellent", "good", "satisfactory", "sufficient", "poor", "fail"],
-    approve_no_grade: "Approve without grade", approved: "Approved ✓",
+    approve_no_grade: "Approve without grade", approve_no_rating: "Approve without rating", approved: "Approved ✓",
     grading: "Bonus depending on the grade", grading_hint: "When approving you pick the grade, e.g. for a worksheet or a test. This quest therefore always waits for your approval.",
     grading_bonus_hint: "Extra {cur} on top of the normal points.",
     slots_hint: "Pick several, e.g. brush teeth in the morning and in the evening.",
@@ -223,6 +235,18 @@ const KQ_I18N = {
     e_entity_required: "Please choose what to connect.", e_anim_too_large: "Animated images may be at most 2.8 MB.",
     s_parent_title: "What the kids call you", parents_default: "mum or dad",
     s_notify_persistent: "In Home Assistant (bell in the sidebar)", s_notify_persistent_hint: "Always works, even without the phone app.",
+    cur_change: "Tap to change icon and name", cur_own_icon: "Or pick your own icon",
+    cur_presets: [["⭐", "Stars"], ["🪙", "Coins"], ["💎", "Gems"], ["🏅", "Points"], ["🍀", "Clovers"], ["❤️", "Hearts"], ["🍪", "Cookies"], ["⚽", "Balls"], ["🏆", "Trophies"], ["⚡", "Bolts"]],
+    bonus_upto: "bonus up to {n}", rate_q: "How well was it done?", rating_short: "rating",
+    rating_title: "Bonus depending on a rating", rating_none: "No bonus", rating_grade: "School grade", rating_stars: "Stars 1–5", rating_custom: "Own levels",
+    rating_hint_none: "For quests where quality matters: you rate them while approving and KidQuest adds extra points automatically.",
+    rating_hint_grade: "For worksheets and tests. Tap the grade while approving to award extra {cur} on top of the normal points.",
+    rating_hint_stars: "For everything that can't be graded, e.g. tidying the room or setting the table. Give 1 to 5 stars while approving.",
+    rating_hint_custom: "Create your own named levels, e.g. “Without a reminder” or “Spotless”. Pick one while approving.",
+    stars_names: ["awesome", "great", "good", "so-so", "needs work"],
+    level_ph: "e.g. Without a reminder", level_add: "Add level", e_levels_required: "Please add at least one named level.",
+    anim_bounce: "Bounce", anim_swing: "Swing", anim_shake: "Shake", anim_jelly: "Jelly", anim_tada: "Tada", anim_heartbeat: "Heartbeat",
+    anim_zoom: "Zoom", anim_flip: "Flip", anim_rocket: "Lift off", anim_glow: "Glow", anim_shine: "Shine", anim_rainbow: "Rainbow",
   },
 };
 

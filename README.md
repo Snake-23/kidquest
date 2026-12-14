@@ -17,12 +17,12 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 - **Sofort in der Seitenleiste.** Nach der Einrichtung steht KidQuest ohne eine einzige Zeile YAML in der Seitenleiste.
 - **Elternbereich in einer Sekunde.** Über das 🔒 oben rechts oder durch langes Drücken auf Logo bzw. Avatar. Auf dem Kinder-Tablet schützt ein Eltern-PIN, die Prüfung passiert auf dem Server.
 - **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben. Eine Aufgabe kann **mehreren Tageszeiten** gehören, z. B. Zähne putzen morgens und abends.
-- **Notenbonus 📝:** Für Arbeitsblätter oder Tests wählst du beim Freigeben die Note und KidQuest gibt automatisch Extrapunkte, z. B. +5 für eine 1.
+- **Bonus nach Bewertung 🏅:** Beim Freigeben bewertest du die Aufgabe und KidQuest gibt automatisch Extrapunkte. Wahlweise per Schulnote (Arbeitsblatt, Test), mit 1 bis 5 Sternen (Zimmer aufräumen, Tisch decken) oder mit eigenen Stufen wie „Blitzblank“ oder „Ohne Erinnerung“.
 - **Über 300 Symbole mit Suche:** Einfach „Hund“, „Zähne“ oder „Fußball“ eintippen. Eigene Emojis und Home-Assistant-Symbole (`mdi:…`) gehen auch.
 - **Serien-Bonus 🔥** für mehrere Tage am Stück, Wochen-Rangliste für Geschwister, Konfetti und Töne beim Abhaken.
 - **Schöner Shop** mit eigenen Fotos. Bilder werden vor dem Hochladen verkleinert und **nie abgeschnitten**: Das ganze Bild ist zu sehen, der Rand wird mit einer unscharfen Version des Bildes gefüllt. Bestand, Sichtbarkeit pro Kind und Übergabe-Liste inklusive.
 - **Belohnungen mit Geräten verbinden 🎮:** Bildschirmzeit für die Switch schaltet z. B. eine Steckdose für 30 Minuten ein und danach automatisch wieder aus. Alternativ wird ein Zahlenwert erhöht oder ein Skript gestartet.
-- **Animierte Belohnungen:** schweben, wackeln, pulsieren oder funkeln lassen. Animierte GIFs bleiben animiert.
+- **18 Animationen für Belohnungen:** z. B. schweben, hüpfen, wackeln, Herzschlag, abheben, Glanz oder Regenbogen. Animierte GIFs bleiben animiert.
 - **Benachrichtigungen nach Wahl:** in Home Assistant (Glocke), als Push mit Freigeben-Knopf aufs Handy oder über andere Dienste wie Telegram.
 - **Für Handy und Tablet gemacht:** große Tippflächen, Fenster als Bottom-Sheet auf dem Handy, kein Zoomen beim Tippen. Mit nur einem Kind startet die Karte direkt in dessen Ansicht.
 - **Dashboard-Code auf Knopfdruck** im Elternbereich, auch als komplettes Dashboard mit eigener Ansicht pro Kind.
@@ -32,7 +32,7 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 |---|---|---|
 | ![Shop](docs/kid-shop.png) | ![Eltern](docs/parent-overview.png) | ![Editor](docs/reward-editor.png) |
 
-| Handy | Notenbonus |
+| Handy | Bewertung beim Freigeben |
 |---|---|
 | ![Handy](docs/mobile.png) | ![Note](docs/grade.png) |
 
@@ -65,7 +65,7 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 3. **Kinder eintragen:** z. B. `Lio, Mia`. Avatar und Farbe kannst du später in der Karte ändern.
 4. **Eltern & PIN:** Admins sind automatisch Eltern. Wähle hier weitere Eltern (z. B. deine Partnerin) und vergib einen **Eltern-PIN** (4 bis 8 Ziffern). Der PIN wird für das gemeinsame Kinder-Tablet gebraucht.
 5. **Benachrichtigungen:** in Home Assistant (Glocke), aufs Handy und/oder über weitere Dienste.
-6. **Spielregeln:** Lass „Beispiel-Aufgaben und Belohnungen anlegen“ an, dann ist sofort alles mit Leben gefüllt.
+6. **Regeln & Abläufe:** Lass „Beispiel-Aufgaben und Belohnungen anlegen“ an, dann ist sofort alles mit Leben gefüllt.
 
 Fertig. In der Seitenleiste erscheint **KidQuest** 🛡️.
 
@@ -137,13 +137,21 @@ Die meisten Einstellungen findest du bequem im **Elternbereich → Einstellungen
 | Benachrichtigungen | Handys der Eltern, die bei wartenden Aufgaben und Käufen benachrichtigt werden. |
 
 ### Aufgaben-Optionen
-Symbol (mit Suche), Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), **eine oder mehrere Tageszeiten** (morgens, mittags, abends), **Bonus je nach Note**, **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Freigabe** (Standard, immer, nie), **Abzug, wenn verpasst** und **Aktiv**.
+Symbol (mit Suche), Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), **eine oder mehrere Tageszeiten** (morgens, mittags, abends), **Bonus je nach Bewertung**, **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Freigabe** (Standard, immer, nie), **Abzug, wenn verpasst** und **Aktiv**.
 
 ### Belohnungen und Bilder
-Name, Beschreibung, Preis, Emoji oder **eigenes Foto** (auch animierte GIFs), **Animation**, Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **muss übergeben werden** (landet dann in der Übergabe-Liste der Eltern) und aktiv. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
+Name, Beschreibung, Preis, Emoji oder **eigenes Foto** (auch animierte GIFs), **Animation** (18 zur Auswahl), Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **muss übergeben werden** (landet dann in der Übergabe-Liste der Eltern) und aktiv. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
 
-### Notenbonus
-Schalte bei einer Aufgabe **Bonus je nach Note** ein und trage ein, wie viele Extrapunkte es für Note 1 bis 6 gibt. Erledigt das Kind die Aufgabe, tippst du beim Freigeben die Note an. Die Punkte und der Bonus werden gutgeschrieben und erscheinen im Verlauf. Im Startpaket liegt dafür die (pausierte) Vorlage „Arbeitsblatt / Test“.
+### Bonus nach Bewertung
+Unter **Bonus je nach Bewertung** wählst du bei einer Aufgabe, wie sie beim Freigeben bewertet wird:
+
+| Bewertung | Passt für | Beispiel |
+|---|---|---|
+| Schulnote | Arbeitsblätter, Tests | Note 1 = +5, Note 2 = +3 |
+| Sterne 1–5 | alles, was man nicht benoten kann | ★★★★★ = +5 fürs Zimmeraufräumen |
+| Eigene Stufen | eure eigenen Maßstäbe, bis zu 6 Stufen | „Ohne Erinnerung“ +3, „Blitzblank“ +5 |
+
+Erledigt das Kind die Aufgabe, tippst du beim Freigeben die passende Stufe an. Punkte und Bonus werden gutgeschrieben und erscheinen im Verlauf. Im Startpaket liegen dafür zwei pausierte Vorlagen: „Arbeitsblatt / Test“ und „Zimmer besonders ordentlich“.
 
 ### Belohnungen mit Home Assistant verbinden
 Im Belohnungs-Editor unter **Mit Home Assistant verbinden**:
@@ -263,6 +271,12 @@ Everything (card, setup wizard, options, notifications, services) is available i
 License: MIT
 
 ## Changelog
+
+**1.2.0**
+- Bonus nicht mehr nur nach Schulnote: zusätzlich 1 bis 5 Sterne oder eigene Stufen mit eigenen Namen
+- Währung im Elternbereich bequem wählen: 10 fertige Währungen oder eigenes Symbol mit Suche
+- 12 neue Animationen für Belohnungen (18 insgesamt)
+- „Spielregeln“ heißt jetzt „Regeln & Abläufe“
 
 **1.1.0**
 - Eine Aufgabe kann mehreren Tageszeiten gehören (z. B. Zähne putzen morgens und abends)

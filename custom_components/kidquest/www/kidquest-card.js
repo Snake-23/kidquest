@@ -267,7 +267,7 @@ const kqEmojiSearch = (q, limit = 60) => {
   return [...new Set(scored.map((x) => x[1]))].slice(0, limit);
 };
 /* KidQuest card – https://github.com/Snake-23/kidquest */
-const KQ_VERSION = "1.1.0";
+const KQ_VERSION = "1.2.0";
 
 const KQ_I18N = {
   de: {
@@ -322,7 +322,7 @@ const KQ_I18N = {
     delivery_hint: "An: Das Kind holt die Belohnung bei {parents} ab. Aus: Die Belohnung gilt sofort, z. B. Bildschirmzeit.",
     purchases: "Käufe", clear_history: "Verlauf leeren", clear_q: "Verlauf und erledigte Käufe löschen?",
     all_kids: "Alle",
-    s_game: "Spielregeln", s_currency: "Währung", s_currency_name: "Name", s_currency_icon: "Emoji",
+    s_game: "Regeln & Abläufe", s_currency: "Währung", s_currency_name: "Name", s_currency_icon: "Emoji",
     s_approval: "Eltern bestätigen erledigte Aufgaben", s_kid_undo: "Kinder dürfen „Erledigt“ zurücknehmen",
     s_shop_lock: "Shop erst nach allen Pflichtaufgaben", s_carry: "Unerledigtes in den nächsten Tag mitnehmen",
     s_day_start: "Neuer Tag beginnt um", s_streak_days: "Serien-Bonus alle … Tage (0 = aus)",
@@ -361,7 +361,7 @@ const KQ_I18N = {
     ed_theme_auto: "Automatisch", ed_theme_dark: "Dunkel (Aurora)", ed_theme_light: "Hell",
     grade: "Note", grade_q: "Welche Note gab es?", grade_bonus_upto: "Notenbonus bis {n}",
     grade_names: ["sehr gut", "gut", "befriedigend", "ausreichend", "mangelhaft", "ungenügend"],
-    approve_no_grade: "Ohne Note freigeben", approved: "Freigegeben ✓",
+    approve_no_grade: "Ohne Note freigeben", approve_no_rating: "Ohne Bewertung freigeben", approved: "Freigegeben ✓",
     grading: "Bonus je nach Note", grading_hint: "Beim Freigeben wählst du die Note, z. B. für ein Arbeitsblatt oder einen Test. Diese Aufgabe wartet deshalb immer auf deine Freigabe.",
     grading_bonus_hint: "Zusätzliche {cur} zu den normalen Punkten.",
     slots_hint: "Mehrere möglich, z. B. morgens und abends Zähne putzen.",
@@ -380,6 +380,18 @@ const KQ_I18N = {
     e_entity_required: "Bitte wähle aus, was verbunden werden soll.", e_anim_too_large: "Animierte Bilder dürfen höchstens 2,8 MB groß sein.",
     s_parent_title: "So nennen euch die Kinder", parents_default: "Mama oder Papa",
     s_notify_persistent: "In Home Assistant (Glocke in der Seitenleiste)", s_notify_persistent_hint: "Funktioniert immer, auch ohne Handy-App.",
+    cur_change: "Tippen, um Symbol und Namen zu ändern", cur_own_icon: "Oder ein eigenes Symbol wählen",
+    cur_presets: [["⭐", "Sterne"], ["🪙", "Münzen"], ["💎", "Diamanten"], ["🏅", "Punkte"], ["🍀", "Kleeblätter"], ["❤️", "Herzen"], ["🍪", "Kekse"], ["⚽", "Bälle"], ["🏆", "Pokale"], ["⚡", "Blitze"]],
+    bonus_upto: "Bonus bis {n}", rate_q: "Wie gut wurde es gemacht?", rating_short: "Bewertung",
+    rating_title: "Bonus je nach Bewertung", rating_none: "Kein Bonus", rating_grade: "Schulnote", rating_stars: "Sterne 1–5", rating_custom: "Eigene Stufen",
+    rating_hint_none: "Für Aufgaben, bei denen es auf die Qualität ankommt: Beim Freigeben bewertest du, und KidQuest gibt automatisch Extrapunkte.",
+    rating_hint_grade: "Für Arbeitsblätter und Tests. Beim Freigeben tippst du die Note an und es gibt zusätzliche {cur} zu den normalen Punkten.",
+    rating_hint_stars: "Für alles, was man nicht benoten kann, z. B. Zimmer aufräumen oder Tisch decken. Beim Freigeben vergibst du 1 bis 5 Sterne.",
+    rating_hint_custom: "Lege eigene Stufen mit Namen fest, z. B. „Ohne Erinnerung“ oder „Blitzblank“. Beim Freigeben wählst du eine davon.",
+    stars_names: ["super", "sehr gut", "gut", "geht so", "ausbaufähig"],
+    level_ph: "z. B. Ohne Erinnerung", level_add: "Stufe hinzufügen", e_levels_required: "Bitte lege mindestens eine Stufe mit Namen an.",
+    anim_bounce: "Hüpfen", anim_swing: "Pendeln", anim_shake: "Zittern", anim_jelly: "Wabbeln", anim_tada: "Tadaa", anim_heartbeat: "Herzschlag",
+    anim_zoom: "Zoomen", anim_flip: "Wenden", anim_rocket: "Abheben", anim_glow: "Leuchten", anim_shine: "Glanz", anim_rainbow: "Regenbogen",
   },
   en: {
     morning: "Good morning", hello: "Hi", evening: "Good evening",
@@ -433,7 +445,7 @@ const KQ_I18N = {
     delivery_hint: "On: the child picks the reward up from {parents}. Off: the reward applies instantly, e.g. screen time.",
     purchases: "Purchases", clear_history: "Clear history", clear_q: "Delete history and completed purchases?",
     all_kids: "All",
-    s_game: "Rules", s_currency: "Currency", s_currency_name: "Name", s_currency_icon: "Emoji",
+    s_game: "Rules & routines", s_currency: "Currency", s_currency_name: "Name", s_currency_icon: "Emoji",
     s_approval: "Parents approve completed quests", s_kid_undo: "Kids may undo “done”",
     s_shop_lock: "Shop opens after all required quests", s_carry: "Carry unfinished quests to the next day",
     s_day_start: "A new day starts at", s_streak_days: "Streak bonus every … days (0 = off)",
@@ -472,7 +484,7 @@ const KQ_I18N = {
     ed_theme_auto: "Automatic", ed_theme_dark: "Dark (aurora)", ed_theme_light: "Light",
     grade: "Grade", grade_q: "Which grade was it?", grade_bonus_upto: "grade bonus up to {n}",
     grade_names: ["excellent", "good", "satisfactory", "sufficient", "poor", "fail"],
-    approve_no_grade: "Approve without grade", approved: "Approved ✓",
+    approve_no_grade: "Approve without grade", approve_no_rating: "Approve without rating", approved: "Approved ✓",
     grading: "Bonus depending on the grade", grading_hint: "When approving you pick the grade, e.g. for a worksheet or a test. This quest therefore always waits for your approval.",
     grading_bonus_hint: "Extra {cur} on top of the normal points.",
     slots_hint: "Pick several, e.g. brush teeth in the morning and in the evening.",
@@ -491,6 +503,18 @@ const KQ_I18N = {
     e_entity_required: "Please choose what to connect.", e_anim_too_large: "Animated images may be at most 2.8 MB.",
     s_parent_title: "What the kids call you", parents_default: "mum or dad",
     s_notify_persistent: "In Home Assistant (bell in the sidebar)", s_notify_persistent_hint: "Always works, even without the phone app.",
+    cur_change: "Tap to change icon and name", cur_own_icon: "Or pick your own icon",
+    cur_presets: [["⭐", "Stars"], ["🪙", "Coins"], ["💎", "Gems"], ["🏅", "Points"], ["🍀", "Clovers"], ["❤️", "Hearts"], ["🍪", "Cookies"], ["⚽", "Balls"], ["🏆", "Trophies"], ["⚡", "Bolts"]],
+    bonus_upto: "bonus up to {n}", rate_q: "How well was it done?", rating_short: "rating",
+    rating_title: "Bonus depending on a rating", rating_none: "No bonus", rating_grade: "School grade", rating_stars: "Stars 1–5", rating_custom: "Own levels",
+    rating_hint_none: "For quests where quality matters: you rate them while approving and KidQuest adds extra points automatically.",
+    rating_hint_grade: "For worksheets and tests. Tap the grade while approving to award extra {cur} on top of the normal points.",
+    rating_hint_stars: "For everything that can't be graded, e.g. tidying the room or setting the table. Give 1 to 5 stars while approving.",
+    rating_hint_custom: "Create your own named levels, e.g. “Without a reminder” or “Spotless”. Pick one while approving.",
+    stars_names: ["awesome", "great", "good", "so-so", "needs work"],
+    level_ph: "e.g. Without a reminder", level_add: "Add level", e_levels_required: "Please add at least one named level.",
+    anim_bounce: "Bounce", anim_swing: "Swing", anim_shake: "Shake", anim_jelly: "Jelly", anim_tada: "Tada", anim_heartbeat: "Heartbeat",
+    anim_zoom: "Zoom", anim_flip: "Flip", anim_rocket: "Lift off", anim_glow: "Glow", anim_shine: "Shine", anim_rainbow: "Rainbow",
   },
 };
 
@@ -964,6 +988,56 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
   .ptabs .tab span.ico+*{display:inline}
   .famhead{padding:10px 12px}
 }
+
+/* v1.2: currency picker, rating levels, more reward animations */
+.curbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:16px;background:var(--kq-input);border:1px solid var(--kq-line);text-align:left}
+.curbtn .curic{font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--kq-glass2)}
+.curbtn b{display:block;font-weight:900;font-size:16px}
+.curbtn small{display:block;color:var(--kq-sub);font-weight:700;font-size:12px}
+.curbtn .ico{width:18px;height:18px;opacity:.6}
+.curpre{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.curpre button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:var(--kq-glass);border:1px solid var(--kq-line);font-weight:850;font-size:13px}
+.curpre button span{font-size:28px}
+.curpre button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.curprev{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;padding:10px;border-radius:999px;background:var(--kq-glass2);font-weight:900;font-size:18px}
+.curprev span{font-size:24px}
+.grades.stars{grid-template-columns:repeat(5,1fr)}
+.grades.stars .gcell span{color:var(--kq-gold);letter-spacing:-1px}
+.levels{display:flex;flex-direction:column;gap:8px}
+.lvrow{display:flex;align-items:center;gap:8px}
+.lvrow .lvb{width:76px;flex:none;text-align:center}
+.plusl{font-weight:900;color:var(--kq-gold)}
+.gpick.stars{grid-template-columns:1fr}
+.gpick.stars button,.gpick.custom button{flex-direction:row;justify-content:space-between;padding:12px 16px}
+.gpick.stars b{font-size:22px;color:var(--kq-gold);letter-spacing:1px}
+.gpick.custom{grid-template-columns:1fr}
+.gpick.custom b{font-size:17px;text-align:left}
+.media[class*="fx-"] img,.media[class*="fx-"] .em{will-change:transform}
+.media.fx-bounce img,.media.fx-bounce .em,.big.fx-bounce{animation:kqfx-bounce 1.6s cubic-bezier(.3,0,.3,1) infinite}
+.media.fx-swing img,.media.fx-swing .em,.big.fx-swing{animation:kqfx-swing 2.6s ease-in-out infinite;transform-origin:50% 0}
+.media.fx-shake img,.media.fx-shake .em,.big.fx-shake{animation:kqfx-shake 2.8s linear infinite}
+.media.fx-jelly img,.media.fx-jelly .em,.big.fx-jelly{animation:kqfx-jelly 2.2s ease-in-out infinite}
+.media.fx-tada img,.media.fx-tada .em,.big.fx-tada{animation:kqfx-tada 2.6s ease-in-out infinite}
+.media.fx-heartbeat img,.media.fx-heartbeat .em,.big.fx-heartbeat{animation:kqfx-heart 1.5s ease-in-out infinite}
+.media.fx-zoom img,.media.fx-zoom .em,.big.fx-zoom{animation:kqfx-zoom 3.4s ease-in-out infinite}
+.media.fx-flip img,.media.fx-flip .em,.big.fx-flip{animation:kqfx-flip 3.6s ease-in-out infinite}
+.media.fx-rocket img,.media.fx-rocket .em,.big.fx-rocket{animation:kqfx-rocket 3s ease-in infinite}
+.media.fx-glow img,.media.fx-glow .em,.big.fx-glow{animation:kqfx-glow2 2.4s ease-in-out infinite}
+.media.fx-rainbow img,.media.fx-rainbow .em,.big.fx-rainbow{animation:kqfx-rainbow 4s linear infinite}
+.media.fx-rainbow .mbg{animation:kqfx-rainbow 4s linear infinite}
+.media.fx-shine::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:kqfx-shine 2.8s ease-in-out infinite}
+@keyframes kqfx-bounce{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-16%) scale(.96,1.04)}55%{transform:translateY(0) scale(1.06,.94)}65%{transform:translateY(-4%)}}
+@keyframes kqfx-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes kqfx-shake{0%,70%,100%{transform:translateX(0)}72%,76%,80%,84%{transform:translateX(-4%)}74%,78%,82%,86%{transform:translateX(4%)}}
+@keyframes kqfx-jelly{0%,100%{transform:scale(1,1)}25%{transform:scale(1.12,.88)}40%{transform:scale(.9,1.1)}55%{transform:scale(1.05,.95)}70%{transform:scale(.98,1.02)}}
+@keyframes kqfx-tada{0%,55%,100%{transform:scale(1) rotate(0)}10%,15%{transform:scale(.9) rotate(-4deg)}20%,30%,40%{transform:scale(1.12) rotate(4deg)}25%,35%,45%{transform:scale(1.12) rotate(-4deg)}}
+@keyframes kqfx-heart{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.14)}20%{transform:scale(1.02)}}
+@keyframes kqfx-zoom{0%,100%{transform:scale(.92)}50%{transform:scale(1.12)}}
+@keyframes kqfx-flip{0%,35%{transform:perspective(400px) rotateY(0)}65%,100%{transform:perspective(400px) rotateY(360deg)}}
+@keyframes kqfx-rocket{0%{transform:translateY(8%)}70%{transform:translateY(-6%)}85%{transform:translateY(-60%);opacity:0}86%{transform:translateY(60%);opacity:0}100%{transform:translateY(8%);opacity:1}}
+@keyframes kqfx-glow2{0%,100%{filter:drop-shadow(0 0 0 rgba(167,139,250,0))}50%{filter:drop-shadow(0 0 18px rgba(167,139,250,.95)) drop-shadow(0 0 30px rgba(236,72,153,.6))}}
+@keyframes kqfx-rainbow{to{filter:hue-rotate(360deg)}}
+@keyframes kqfx-shine{0%,40%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `;
 class KidQuestCard extends HTMLElement {
@@ -1075,6 +1149,18 @@ class KidQuestCard extends HTMLElement {
     return this._emojiOrImg(v) + " ";
   }
   _gradeLabel(g) { return this._lang === "de" ? String(g) : ("ABCDEF"[Number(g) - 1] || g); }
+  _rating(t) { return (t && (t.rating || (t.grading ? "grade" : "none"))) || "none"; }
+  _ratingLevels(t) {
+    const r = this._rating(t);
+    if (r === "grade") { const n = this.t("grade_names"); return ["1", "2", "3", "4", "5", "6"].map((k, i) => ({ key: k, big: this._gradeLabel(k), small: n[i], bonus: Number((t.grade_bonus || {})[k] || 0) })); }
+    if (r === "stars") return ["5", "4", "3", "2", "1"].map((k) => ({ key: k, big: "★".repeat(Number(k)), small: this.t("stars_names")[5 - Number(k)], bonus: Number((t.stars_bonus || {})[k] || 0) }));
+    if (r === "custom") return (t.custom_levels || []).map((l, i) => ({ key: "c" + i, big: l.label, small: "", bonus: Number(l.bonus || 0) }));
+    return [];
+  }
+  _levelText(t, key, label) {
+    if (this._rating(t) === "grade" || (!label && /^[1-6]$/.test(String(key)))) return `${this.t("grade")} ${this._gradeLabel(key)}`;
+    return label || key;
+  }
   _parents() { return this._s.parent_title || this.t("parents_default"); }
   _plural(key, n) { return this.t(n === 1 ? key + "_one" : key, { n }); }
   _isParent() { return !!(this._data?.me?.is_parent || this._token); }
@@ -1299,11 +1385,11 @@ class KidQuestCard extends HTMLElement {
     const late = i.status === "open" && i.due_time && i.date === this._data.today && hm > i.due_time;
     const chips = [];
     if (i.points) chips.push(`<span class="chip pts">+${i.points} ${kqEsc(this._cur)}</span>`);
-    if (task.grading && i.status !== "done") {
-      const best = Math.max(0, ...Object.values(task.grade_bonus || {}).map(Number));
-      if (best) chips.push(`<span class="chip pts">📝 ${this.t("grade_bonus_upto", { n: `+${best} ${kqEsc(this._cur)}` })}</span>`);
+    if (this._rating(task) !== "none" && i.status !== "done") {
+      const best = Math.max(0, ...this._ratingLevels(task).map((l) => l.bonus));
+      if (best) chips.push(`<span class="chip pts">🏅 ${this.t("bonus_upto", { n: `+${best} ${kqEsc(this._cur)}` })}</span>`);
     }
-    if (i.grade) chips.push(`<span class="chip ok">📝 ${this.t("grade")} ${this._gradeLabel(i.grade)}${i.bonus ? ` · +${i.bonus} ${kqEsc(this._cur)}` : ""}</span>`);
+    if (i.grade) chips.push(`<span class="chip ok">🏅 ${kqEsc(this._levelText(task, i.grade, i.level_label))}${i.bonus ? ` · +${i.bonus} ${kqEsc(this._cur)}` : ""}</span>`);
     if (i.status === "pending") chips.push(`<span class="chip wait">⏳ ${this.t("waiting")}</span>`);
     else if (i.status === "done") chips.push(`<span class="chip ok">✓ ${this.t("done")}</span>`);
     else if (i.due_time) chips.push(`<span class="chip ${late ? "late" : ""}">🕒 ${this.t("until", { t: i.due_time })}${late ? " · " + this.t("late") : ""}</span>`);
@@ -1378,8 +1464,8 @@ class KidQuestCard extends HTMLElement {
 
   _histRow(h, showKid) {
     const kid = this._kid(h.child_id);
-    const em = { grade: "📝", timer_end: "⏱️", done: "✅", approved: "✅", submitted: "📨", rejected: "↩️", missed: "💤", purchase: "🎁", refund: "💸", delivered: "🤝", adjust: "✨", reset: "🧮", streak: "🔥", undone: "↩️" }[h.kind] || "•";
-    const title = h.kind === "streak" ? this._plural("streak", Number(h.title)) : h.kind === "grade" ? `${h.title}: ${this.t("grade")} ${this._gradeLabel(h.grade)}` : h.title || this.t("h_" + h.kind);
+    const em = { grade: "🏅", timer_end: "⏱️", done: "✅", approved: "✅", submitted: "📨", rejected: "↩️", missed: "💤", purchase: "🎁", refund: "💸", delivered: "🤝", adjust: "✨", reset: "🧮", streak: "🔥", undone: "↩️" }[h.kind] || "•";
+    const title = h.kind === "streak" ? this._plural("streak", Number(h.title)) : h.kind === "grade" ? `${h.title}: ${h.rating === "grade" || !h.label ? `${this.t("grade")} ${this._gradeLabel(h.grade)}` : h.label}` : h.title || this.t("h_" + h.kind);
     const delta = h.delta ? `<span class="delta ${h.delta > 0 ? "plus" : "minus"}">${h.delta > 0 ? "+" : ""}${h.delta} ${kqEsc(this._cur)}</span>` : "";
     return `<div class="hrow"><div class="hi">${em}</div><div class="ht">${showKid && kid ? `${kqEsc(kid.avatar)} ` : ""}${kqEsc(title)}<small>${this.t("h_" + h.kind)} · ${this._ago(h.ts)}</small></div>${delta}</div>`;
   }
@@ -1471,7 +1557,7 @@ class KidQuestCard extends HTMLElement {
       const k = this._kid(i.child_id) || {};
       const t = this._task(i.task_id) || { title: "?", icon: "❔" };
       return `<div class="prow"><div class="pa" style="--c:${kqEsc(k.color)}">${kqEsc(k.avatar)}</div>
-        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${t.grading ? " · 📝 " + this.t("grade") : ""}</small></div>
+        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${this._rating(t) !== "none" ? " · 🏅 " + this.t("rating_short") : ""}</small></div>
         <div class="acts"><button class="sq no" data-act="reject" data-id="${i.id}" title="${this.t("reject")}">${this._icon("undo")}</button><button class="sq ok" data-act="approve" data-id="${i.id}" title="${this.t("approve")}">${this._icon("check")}</button></div></div>`;
     }).join("") : `<p class="sub" style="font-weight:700;margin:0">${this.t("nothing_pending")}</p>`;
     left += `</div>`;
@@ -1514,7 +1600,7 @@ class KidQuestCard extends HTMLElement {
     const parts = [s];
     const slots = (t.slots || [t.slot || "any"]).filter((x) => x !== "any");
     if (slots.length && ["daily", "weekdays"].includes(t.schedule)) parts.push(slots.map((x) => this.t("slot_" + x)).join(" + "));
-    if (t.grading) parts.push("📝 " + this.t("grade"));
+    if (this._rating(t) !== "none") parts.push("🏅 " + this.t("rating_" + this._rating(t)));
     if (t.due_time) parts.push("🕒 " + t.due_time);
     return parts.join(" · ");
   }
@@ -1583,9 +1669,8 @@ class KidQuestCard extends HTMLElement {
     const me = this._data.me || {};
     const parents = (u?.users || []).filter((x) => !x.is_admin);
     const notify = u?.notify || [];
-    const game = `<div class="panel glass"><h2>🎲 ${this.t("s_game")}</h2>
-      <div class="cols2"><div class="field"><label>${this.t("s_currency")} · ${this.t("s_currency_name")}</label><input class="inp" data-s="currency_name" value="${kqEsc(s.currency_name)}"></div>
-      <div class="field"><label>${this.t("s_currency_icon")}</label><input class="inp" data-s="currency_icon" value="${kqEsc(s.currency_icon)}"></div></div>
+    const game = `<div class="panel glass"><h2>📋 ${this.t("s_game")}</h2>
+      <div class="field"><label>${this.t("s_currency")}</label><button class="curbtn" data-act="cur-open"><span class="curic">${kqEsc(s.currency_icon)}</span><span class="grow"><b>${kqEsc(s.currency_name)}</b><small>${this.t("cur_change")}</small></span>${this._icon("edit")}</button></div>
       <div class="field"><label>${this.t("s_parent_title")}</label><input class="inp" data-s="parent_title" value="${kqEsc(s.parent_title || "")}" placeholder="${this.t("parents_default")}"></div>
       ${this._tg("approval_required", this.t("s_approval"))}${this._tg("kid_undo", this.t("s_kid_undo"))}${this._tg("shop_lock", this.t("s_shop_lock"))}${this._tg("carry_over", this.t("s_carry"))}
       <div class="cols2" style="margin-top:8px"><div class="field"><label>${this.t("s_day_start")}</label><input class="inp" type="time" data-s="day_start" value="${kqEsc(s.day_start)}"></div><div></div>
@@ -1663,6 +1748,7 @@ class KidQuestCard extends HTMLElement {
       case "item": inner = this._mItem(); break;
       case "points": inner = this._mPoints(); narrow = true; break;
       case "grade": inner = this._mGrade(); narrow = true; break;
+      case "currency": inner = this._mCurrency(); narrow = true; break;
       case "info": inner = `<div class="cele"><div class="big">🔐</div><p style="margin-top:12px">${kqEsc(m.text)}</p><button class="btn primary" data-act="close-modal">OK</button></div>`; narrow = true; break;
     }
     const scroll = this._mw.querySelector(".modal")?.scrollTop || 0;
@@ -1707,15 +1793,28 @@ class KidQuestCard extends HTMLElement {
       <button class="btn primary" data-act="close-modal">🎉 OK</button></div>`;
   }
 
+  _mCurrency() {
+    const d = this._modal.draft;
+    const presets = this.t("cur_presets");
+    return `${this._mhead("🪙 " + this.t("s_currency"))}
+      <div class="curpre">${presets.map(([ic, nm]) => `<button class="${d.icon === ic && d.name === nm ? "on" : ""}" data-act="cur-preset" data-v="${kqEsc(ic)}|${kqEsc(nm)}"><span>${ic}</span>${kqEsc(nm)}</button>`).join("")}</div>
+      <div class="field" style="margin-top:14px"><label>${this.t("cur_own_icon")}</label>${this._emojiGrid("icon", ["⭐", "🌟", "💎", "🪙", "🏅", "🏆", "❤️", "🍀", "🍪", "⚽", "⚡", "🔥", "🦄", "🎈", "🧸", "🍬", "🌈", "👑", "🚀", "🐾"], d.icon)}
+        <input class="inp" style="margin-top:6px;max-width:140px" data-f="icon" value="${kqEsc(d.icon)}"></div>
+      <div class="field"><label>${this.t("s_currency_name")}</label><input class="inp" data-f="name" maxlength="20" value="${kqEsc(d.name)}"></div>
+      <div class="curprev"><span>${kqEsc(d.icon)}</span> 42 ${kqEsc(d.name)}</div>
+      <div class="mfoot"><span class="sp"></span><button class="btn" data-act="close-modal">${this.t("cancel")}</button><button class="btn primary" data-act="cur-save">${this.t("save")}</button></div>`;
+  }
+
   _mGrade() {
     const inst = this._data.instances.find((i) => i.id === this._modal.id);
     const task = inst && this._task(inst.task_id);
     const kid = inst && this._kid(inst.child_id);
     if (!task || !kid) return "";
-    const names = this.t("grade_names");
-    return `${this._mhead("📝 " + this.t("grade_q"))}<p class="sub" style="margin:0 0 12px;font-weight:700">${kqEsc(kid.avatar)} ${kqEsc(kid.name)} · ${kqEsc(task.title)} · +${inst.points} ${kqEsc(this._cur)}</p>
-      <div class="gpick">${["1", "2", "3", "4", "5", "6"].map((g, n) => { const b = Number((task.grade_bonus || {})[g] || 0); return `<button data-act="grade-pick" data-v="${g}"><b>${this._gradeLabel(g)}</b><small>${kqEsc(names[n])}</small><span class="${b ? "plus" : ""}">${b ? `+${b} ${kqEsc(this._cur)}` : "–"}</span></button>`; }).join("")}</div>
-      <button class="btn" style="width:100%;margin-top:10px" data-act="grade-pick" data-v="">${this.t("approve_no_grade")}</button>`;
+    const r = this._rating(task);
+    const levels = this._ratingLevels(task);
+    return `${this._mhead("🏅 " + this.t(r === "grade" ? "grade_q" : "rate_q"))}<p class="sub" style="margin:0 0 12px;font-weight:700">${kqEsc(kid.avatar)} ${kqEsc(kid.name)} · ${kqEsc(task.title)} · +${inst.points} ${kqEsc(this._cur)}</p>
+      <div class="gpick ${r}">${levels.map((l) => `<button data-act="grade-pick" data-v="${l.key}"><b>${kqEsc(l.big)}</b>${l.small ? `<small>${kqEsc(l.small)}</small>` : ""}<span class="${l.bonus ? "plus" : ""}">${l.bonus ? `+${l.bonus} ${kqEsc(this._cur)}` : "–"}</span></button>`).join("")}</div>
+      <button class="btn" style="width:100%;margin-top:10px" data-act="grade-pick" data-v="">${this.t(r === "grade" ? "approve_no_grade" : "approve_no_rating")}</button>`;
   }
 
   _mPoints() {
@@ -1761,6 +1860,28 @@ class KidQuestCard extends HTMLElement {
     return `<div class="stepper"><button class="sq" data-act="step" data-f="${field}" data-v="-1" data-min="${min}">−</button><input class="inp" type="number" min="${min}" data-f="${field}" value="${kqEsc(value)}"><button class="sq" data-act="step" data-f="${field}" data-v="1">+</button></div>`;
   }
 
+  _defaultLevels() {
+    return this._lang === "de"
+      ? [{ label: "Super gemacht 🌟", bonus: 3 }, { label: "Gut gemacht 👍", bonus: 1 }, { label: "Okay", bonus: 0 }]
+      : [{ label: "Awesome 🌟", bonus: 3 }, { label: "Well done 👍", bonus: 1 }, { label: "Okay", bonus: 0 }];
+  }
+
+  _ratingFields(d) {
+    const r = d.rating || "none";
+    let body = "";
+    const cur = kqEsc(this._cur);
+    if (r === "grade") body = `<div class="grades">${["1", "2", "3", "4", "5", "6"].map((g) => `<label class="gcell"><span>${this.t("grade")} ${this._gradeLabel(g)}</span><input class="inp" type="number" min="0" inputmode="numeric" data-gb="grade_bonus:${g}" value="${Number((d.grade_bonus || {})[g] || 0)}"></label>`).join("")}</div>`;
+    if (r === "stars") body = `<div class="grades stars">${["5", "4", "3", "2", "1"].map((g) => `<label class="gcell"><span>${"★".repeat(Number(g))}</span><input class="inp" type="number" min="0" inputmode="numeric" data-gb="stars_bonus:${g}" value="${Number((d.stars_bonus || {})[g] || 0)}"></label>`).join("")}</div>`;
+    if (r === "custom") {
+      const lv = d.custom_levels || [];
+      body = `<div class="levels">${lv.map((l, i) => `<div class="lvrow"><input class="inp grow" maxlength="40" placeholder="${this.t("level_ph")}" data-lv="${i}:label" value="${kqEsc(l.label)}"><span class="plusl">+</span><input class="inp lvb" type="number" min="0" inputmode="numeric" data-lv="${i}:bonus" value="${Number(l.bonus || 0)}"><button class="sq" data-act="lv-del" data-v="${i}" title="${this.t("delete")}">${this._icon("trash")}</button></div>`).join("")}
+        ${lv.length < 6 ? `<button class="btn small addbtn" data-act="lv-add">${this._icon("plus")}${this.t("level_add")}</button>` : ""}</div>`;
+    }
+    return `<div class="field actbox"><label>🏅 ${this.t("rating_title")}</label>
+      ${this._seg("rating", [["none", this.t("rating_none")], ["grade", "📝 " + this.t("rating_grade")], ["stars", "⭐ " + this.t("rating_stars")], ["custom", "✏️ " + this.t("rating_custom")]], r)}
+      ${r !== "none" ? `<div style="margin-top:10px">${body}</div><small class="sub hint">${this.t("rating_hint_" + r, { cur })}</small>` : `<small class="sub hint">${this.t("rating_hint_none")}</small>`}</div>`;
+  }
+
   _mTask() {
     const d = this._modal.draft;
     const isNew = !d.task_id;
@@ -1775,8 +1896,7 @@ class KidQuestCard extends HTMLElement {
       ${d.schedule === "weekdays" ? `<div class="field"><div class="seg">${days.map((n, i) => `<button class="${d.days.includes(i) ? "on" : ""}" data-act="toggle-day" data-v="${i}">${n}</button>`).join("")}</div></div>` : ""}
       ${d.schedule === "monthly" ? `<div class="field"><label>${this.t("day_of_month")}</label>${this._stepper("day_of_month", d.day_of_month, 1)}</div>` : ""}
       ${["daily", "weekdays"].includes(d.schedule) ? `<div class="field"><label>${this.t("time_of_day")}</label><div class="seg">${[["any", "✨ " + this.t("slot_any_l")], ["morning", "🌅 " + this.t("slot_morning")], ["noon", "☀️ " + this.t("slot_noon")], ["evening", "🌙 " + this.t("slot_evening")]].map(([v, l]) => `<button class="${d.slots.includes(v) ? "on" : ""}" data-act="toggle-slot" data-v="${v}">${l}</button>`).join("")}</div><small class="sub hint">${this.t("slots_hint")}</small></div>` : ""}
-      <div class="field">${this._toggleF("grading", "📝 " + this.t("grading"), d.grading, this.t("grading_hint"))}
-      ${d.grading ? `<div class="grades">${["1", "2", "3", "4", "5", "6"].map((g) => `<label class="gcell"><span>${this.t("grade")} ${this._gradeLabel(g)}</span><input class="inp" type="number" min="0" inputmode="numeric" data-gb="${g}" value="${Number((d.grade_bonus || {})[g] || 0)}"></label>`).join("")}</div><small class="sub hint">${this.t("grading_bonus_hint", { cur: kqEsc(this._cur) })}</small>` : ""}</div>
+      ${this._ratingFields(d)}
       <details class="adv" ${d._adv ? "open" : ""} data-adv><summary>${this.t("advanced")}</summary>
         <div class="cols2"><div class="field"><label>${this.t("due_time")}</label><input class="inp" type="time" data-f="due_time" value="${kqEsc(d.due_time || "")}"></div>
         <div class="field"><label>${this.t("per_day")}</label>${this._stepper("per_day", d.per_day, 1)}</div>
@@ -1818,7 +1938,7 @@ class KidQuestCard extends HTMLElement {
       <div class="cols2"><div class="field"><label>${this.t("price")} ${kqEsc(this._cur)}</label>${this._stepper("price", d.price)}</div>
       <div class="field"><label>${this.t("stock")}</label><input class="inp" type="number" min="0" data-f="stock" value="${kqEsc(d.stock)}"></div></div>
       ${!d.image ? `<div class="field"><label>${this.t("icon")}</label>${this._emojiGrid("icon", KQ_REWARD_EMOJI, d.icon)}<input class="inp" style="margin-top:6px;max-width:160px" data-f="icon" value="${kqEsc(d.icon)}" data-live placeholder="${this.t("own_icon")}"></div>` : ""}
-      <div class="field"><label>✨ ${this.t("animation")}</label>${this._seg("animation", [["none", this.t("anim_none")], ["float", "🎈 " + this.t("anim_float")], ["wiggle", "🫨 " + this.t("anim_wiggle")], ["pulse", "💓 " + this.t("anim_pulse")], ["spin", "🔄 " + this.t("anim_spin")], ["sparkle", "✨ " + this.t("anim_sparkle")]], d.animation || "none")}<small class="sub hint">${this.t("anim_hint")}</small></div>
+      <div class="field"><label>✨ ${this.t("animation")}</label>${this._seg("animation", [["none", this.t("anim_none")], ["float", "🎈 " + this.t("anim_float")], ["bounce", "🏀 " + this.t("anim_bounce")], ["wiggle", "🫨 " + this.t("anim_wiggle")], ["swing", "🎐 " + this.t("anim_swing")], ["shake", "📳 " + this.t("anim_shake")], ["jelly", "🍮 " + this.t("anim_jelly")], ["tada", "🎉 " + this.t("anim_tada")], ["pulse", "💓 " + this.t("anim_pulse")], ["heartbeat", "❤️ " + this.t("anim_heartbeat")], ["zoom", "🔍 " + this.t("anim_zoom")], ["spin", "🔄 " + this.t("anim_spin")], ["flip", "🪙 " + this.t("anim_flip")], ["rocket", "🚀 " + this.t("anim_rocket")], ["sparkle", "✨ " + this.t("anim_sparkle")], ["glow", "💡 " + this.t("anim_glow")], ["shine", "🪞 " + this.t("anim_shine")], ["rainbow", "🌈 " + this.t("anim_rainbow")]], d.animation || "none")}<small class="sub hint">${this.t("anim_hint")}</small></div>
       <div class="field"><label>${this.t("color")}</label><div class="colors"><button class="${!d.color ? "on" : ""}" style="--c:conic-gradient(#7c5cff,#ec4899,#22c3a6,#7c5cff)" data-act="set" data-f="color" data-v=""></button>${KQ_COLORS.map((c) => `<button class="${d.color === c ? "on" : ""}" style="--c:${c}" data-act="set" data-f="color" data-v="${c}"></button>`).join("")}</div></div>
       <div class="field"><label>${this.t("for_whom")}</label>${this._kidChips("child_ids", d.child_ids)}</div>
       ${this._actionFields(d)}
@@ -1881,7 +2001,15 @@ class KidQuestCard extends HTMLElement {
       return;
     }
     if (el.dataset.gb && this._modal?.draft) {
-      this._modal.draft.grade_bonus = { ...(this._modal.draft.grade_bonus || {}), [el.dataset.gb]: Number(el.value) || 0 };
+      const [field, key] = el.dataset.gb.split(":");
+      this._modal.draft[field] = { ...(this._modal.draft[field] || {}), [key]: Number(el.value) || 0 };
+      return;
+    }
+    if (el.dataset.lv && this._modal?.draft) {
+      const [idx, key] = el.dataset.lv.split(":");
+      const lv = (this._modal.draft.custom_levels || []).map((l) => ({ ...l }));
+      if (lv[Number(idx)]) lv[Number(idx)][key] = key === "bonus" ? Number(el.value) || 0 : el.value;
+      this._modal.draft.custom_levels = lv;
       return;
     }
     if (el.dataset.af && this._modal?.draft) {
@@ -1914,7 +2042,7 @@ class KidQuestCard extends HTMLElement {
     }
     if (el.dataset.f && this._modal?.draft) {
       this._modal.draft[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value;
-      if ((this._modal.kind === "item" && ["stock", "icon"].includes(el.dataset.f)) || el.dataset.f === "grading") { this._syncDetails(); this._renderModal(); }
+      if ((this._modal.kind === "item" && ["stock", "icon"].includes(el.dataset.f)) || this._modal.kind === "currency") { this._syncDetails(); this._renderModal(); }
       return;
     }
     if (el.dataset.s) {
@@ -2025,7 +2153,7 @@ class KidQuestCard extends HTMLElement {
       approve: () => {
         const inst = this._data.instances.find((i) => i.id === id);
         const task = inst && this._task(inst.task_id);
-        if (task && task.grading) { this._openModal({ kind: "grade", id }); return; }
+        if (task && this._rating(task) !== "none" && this._ratingLevels(task).length) { this._openModal({ kind: "grade", id }); return; }
         this._act("approve", { instance_id: id }).catch(() => {});
       },
       reject: () => this._act("reject", { instance_id: id }).catch(() => {}),
@@ -2040,10 +2168,15 @@ class KidQuestCard extends HTMLElement {
       },
       hfilter: () => { this._hfilter = v; this._render(); },
       "clear-ask": () => this._openModal({ kind: "confirm", emoji: "🧹", danger: true, text: this.t("clear_q"), yes: this.t("delete"), run: () => this._act("clear_history", {}) }),
-      "new-task": () => this._openModal({ kind: "task", focus: "[data-autofocus]", draft: { icon: "✅", title: "", description: "", points: 2, child_ids: [], schedule: "daily", days: [0, 1, 2, 3, 4], day_of_month: 1, slots: ["any"], due_time: "", per_day: 1, penalty: 0, approval: "inherit", required: true, active: true, grading: false, grade_bonus: { 1: 5, 2: 3, 3: 1, 4: 0, 5: 0, 6: 0 } } }),
-      "edit-task": () => { const t = this._task(id); if (t) this._openModal({ kind: "task", draft: { ...t, task_id: t.id, days: [...(t.days || [])], child_ids: [...(t.child_ids || [])], slots: [...(t.slots || [t.slot || "any"])], grade_bonus: { ...(t.grade_bonus || { 1: 5, 2: 3, 3: 1 }) }, due_time: t.due_time || "" } }); },
+      "new-task": () => this._openModal({ kind: "task", focus: "[data-autofocus]", draft: { icon: "✅", title: "", description: "", points: 2, child_ids: [], schedule: "daily", days: [0, 1, 2, 3, 4], day_of_month: 1, slots: ["any"], due_time: "", per_day: 1, penalty: 0, approval: "inherit", required: true, active: true, rating: "none", grade_bonus: { 1: 5, 2: 3, 3: 1, 4: 0, 5: 0, 6: 0 }, stars_bonus: { 5: 5, 4: 3, 3: 1, 2: 0, 1: 0 }, custom_levels: this._defaultLevels() } }),
+      "edit-task": () => { const t = this._task(id); if (t) this._openModal({ kind: "task", draft: { ...t, task_id: t.id, days: [...(t.days || [])], child_ids: [...(t.child_ids || [])], slots: [...(t.slots || [t.slot || "any"])], grade_bonus: { ...(t.grade_bonus || { 1: 5, 2: 3, 3: 1 }) }, stars_bonus: { ...(t.stars_bonus || { 5: 5, 4: 3, 3: 1 }) }, custom_levels: (t.custom_levels && t.custom_levels.length ? t.custom_levels : this._defaultLevels()).map((l) => ({ ...l })), rating: this._rating(t), due_time: t.due_time || "" } }); },
+      "lv-add": () => { this._syncDetails(); m.draft.custom_levels = [...(m.draft.custom_levels || []), { label: "", bonus: 1 }]; this._renderModal(); },
+      "lv-del": () => { this._syncDetails(); m.draft.custom_levels = (m.draft.custom_levels || []).filter((_, i) => i !== Number(v)); this._renderModal(); },
+      "cur-open": () => this._openModal({ kind: "currency", draft: { icon: this._s.currency_icon || "⭐", name: this._s.currency_name || "" } }),
+      "cur-preset": () => { const [ic, nm] = v.split("|"); m.draft.icon = ic; m.draft.name = nm; this._renderModal(); },
+      "cur-save": () => { const dd = m.draft; if (!String(dd.icon || "").trim() || !String(dd.name || "").trim()) { this._toast(this.t("e_name_required"), true); return; } this._act("settings", { currency_icon: dd.icon.trim(), currency_name: dd.name.trim() }).then(() => { this._closeModal(); this._toast(this.t("saved")); }).catch(() => {}); },
       "toggle-slot": () => { this._syncDetails(); let sl = m.draft.slots.filter((x) => x !== "any"); if (v === "any") sl = []; else if (sl.includes(v)) sl = sl.filter((x) => x !== v); else sl.push(v); m.draft.slots = sl.length ? sl : ["any"]; this._renderModal(); },
-      "grade-pick": () => { const inst = m.id; this._closeModal(); this._act("approve", { instance_id: inst, grade: v || null }).then(() => this._toast(v ? `📝 ${this.t("grade")} ${this._gradeLabel(v)}` : this.t("approved"))).catch(() => {}); },
+      "grade-pick": () => { const inst = m.id; const ins = this._data.instances.find((x) => x.id === inst); const tk = ins && this._task(ins.task_id); const lv = this._ratingLevels(tk).find((l) => l.key === v); this._closeModal(); this._act("approve", { instance_id: inst, grade: v || null }).then(() => this._toast(lv ? `🏅 ${this._levelText(tk, v, lv.big)}${lv.bonus ? ` +${lv.bonus} ${this._cur}` : ""}` : this.t("approved"))).catch(() => {}); },
       "end-timer": () => this._openModal({ kind: "confirm", emoji: "⏱️", text: this.t("end_timer_q"), yes: this.t("end_timer"), run: () => this._act("end_timer", { timer_id: id }) }),
       "set-action": () => { this._syncDetails(); m.draft.action = { ...(m.draft.action || {}), type: v }; if (v !== "none" && !m.draft.action.entity_id) m.draft.action.entity_id = ""; this._renderModal(); },
       "save-task": () => this._saveTask(),
@@ -2131,11 +2264,13 @@ class KidQuestCard extends HTMLElement {
     const payload = {
       title: d.title, description: d.description, icon: d.icon, points: Number(d.points) || 0, child_ids: d.child_ids,
       schedule: d.schedule, days: d.days, day_of_month: Number(d.day_of_month) || 1, slots: ["daily", "weekdays"].includes(d.schedule) ? d.slots : ["any"],
-      grading: !!d.grading, grade_bonus: d.grade_bonus || {},
+      rating: d.rating || "none", grade_bonus: d.grade_bonus || {}, stars_bonus: d.stars_bonus || {},
+      custom_levels: (d.custom_levels || []).filter((l) => String(l.label || "").trim()),
       due_time: d.due_time || null, per_day: Number(d.per_day) || 1, penalty: Number(d.penalty) || 0, approval: d.approval,
       required: !!d.required, active: !!d.active,
     };
     if (!String(payload.title || "").trim()) { this._toast(this.t("e_title_required"), true); return; }
+    if (payload.rating === "custom" && !payload.custom_levels.length) { this._toast(this.t("e_levels_required"), true); return; }
     try {
       if (d.task_id) await this._act("update_task", { task_id: d.task_id, ...payload });
       else await this._act("add_task", payload);

@@ -44,7 +44,7 @@ async def test_wizard_and_game(hass: HomeAssistant, hass_ws_client, hass_admin_u
     rt = get_runtime(hass)
     model = rt.model
     assert [c["name"] for c in model.data["children"]] == ["Lio", "Mia"]
-    assert len(model.data["tasks"]) == 6
+    assert len(model.data["tasks"]) == 7
     assert len(model.data["shop"]) == 5
     assert model.data["instances"], "today's instances should exist"
     assert model.settings["currency_name"] in ("Stars", "Sterne")

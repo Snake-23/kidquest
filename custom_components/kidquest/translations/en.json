@@ -36,7 +36,7 @@
         }
       },
       "rules": {
-        "title": "House rules ⚙️",
+        "title": "Rules & routines ⚙️",
         "description": "The most important rules. Everything else lives in the options or the card's parent area.",
         "data": {
           "starter_pack": "Create example tasks and rewards",

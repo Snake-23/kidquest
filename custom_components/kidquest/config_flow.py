@@ -40,8 +40,10 @@ from .const import (
 )
 
 CURRENCIES = {
-    "de": [("⭐", "Sterne"), ("🪙", "Münzen"), ("💎", "Diamanten"), ("🏅", "Punkte"), ("🍀", "Kleeblätter")],
-    "en": [("⭐", "Stars"), ("🪙", "Coins"), ("💎", "Gems"), ("🏅", "Points"), ("🍀", "Clovers")],
+    "de": [("⭐", "Sterne"), ("🪙", "Münzen"), ("💎", "Diamanten"), ("🏅", "Punkte"), ("🍀", "Kleeblätter"),
+           ("❤️", "Herzen"), ("🍪", "Kekse"), ("⚽", "Bälle"), ("🏆", "Pokale"), ("⚡", "Blitze")],
+    "en": [("⭐", "Stars"), ("🪙", "Coins"), ("💎", "Gems"), ("🏅", "Points"), ("🍀", "Clovers"),
+           ("❤️", "Hearts"), ("🍪", "Cookies"), ("⚽", "Balls"), ("🏆", "Trophies"), ("⚡", "Bolts")],
 }
 
 DASHBOARD_YAML = "type: custom:kidquest-card"

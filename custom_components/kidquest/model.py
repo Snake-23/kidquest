@@ -26,8 +26,12 @@ SCHEDULES = ("once", "daily", "weekdays", "weekly", "monthly")
 SLOTS = ("any", "morning", "noon", "evening")
 GRADES = ("1", "2", "3", "4", "5", "6")
 DEFAULT_GRADE_BONUS = {"1": 5, "2": 3, "3": 1}
+STARS = ("1", "2", "3", "4", "5")
+DEFAULT_STARS_BONUS = {"5": 5, "4": 3, "3": 1}
+RATINGS = ("none", "grade", "stars", "custom")
 REWARD_ACTIONS = ("none", "timer", "number", "script")
-ANIMATIONS = ("none", "float", "wiggle", "pulse", "spin", "sparkle")
+ANIMATIONS = ("none", "float", "wiggle", "pulse", "spin", "sparkle", "bounce", "swing", "jelly",
+              "tada", "heartbeat", "flip", "rainbow", "shine", "glow", "zoom", "shake", "rocket")
 APPROVAL = ("inherit", "yes", "no")
 
 
@@ -143,6 +147,10 @@ class KidQuestModel:
                 task["slots"] = [task.get("slot") or "any"]
             task.setdefault("grading", False)
             task.setdefault("grade_bonus", {})
+            if "rating" not in task:
+                task["rating"] = "grade" if task.get("grading") else "none"
+            task.setdefault("stars_bonus", dict(DEFAULT_STARS_BONUS))
+            task.setdefault("custom_levels", [])
             tasks[task["id"]] = task
         for inst in self.data["instances"]:
             if "slot" in inst:
@@ -339,8 +347,26 @@ class KidQuestModel:
             slots = [s for s in SLOTS if s in wanted and s != "any"]
             task["slots"] = slots or ["any"]
             task["slot"] = task["slots"][0]
-        if "grading" in raw or base is None:
-            task["grading"] = bool(raw.get("grading", False))
+        if "rating" in raw or "grading" in raw or base is None:
+            rating = raw.get("rating")
+            if rating not in RATINGS:
+                rating = "grade" if raw.get("grading") else "none"
+            task["rating"] = rating
+            task["grading"] = rating != "none"
+        if "stars_bonus" in raw or base is None:
+            sb = raw.get("stars_bonus")
+            if not isinstance(sb, dict):
+                sb = dict(DEFAULT_STARS_BONUS)
+            task["stars_bonus"] = {k: _int(sb.get(k, sb.get(int(k), 0)), 0, 0, 10000) for k in STARS}
+        if "custom_levels" in raw or base is None:
+            levels = []
+            for lvl in (raw.get("custom_levels") or [])[:6]:
+                if not isinstance(lvl, dict):
+                    continue
+                label = _clean_str(lvl.get("label"), 40)
+                if label:
+                    levels.append({"label": label, "bonus": _int(lvl.get("bonus", 0), 0, 0, 10000)})
+            task["custom_levels"] = levels
         if "grade_bonus" in raw or base is None:
             bonus = raw.get("grade_bonus")
             if not isinstance(bonus, dict):
@@ -487,8 +513,8 @@ class KidQuestModel:
         return added
 
     def needs_approval(self, task: dict[str, Any] | None) -> bool:
-        if (task or {}).get("grading"):
-            return True  # a parent has to enter the grade
+        if (task or {}).get("rating", "grade" if (task or {}).get("grading") else "none") != "none":
+            return True  # a parent has to rate it
         mode = (task or {}).get("approval", "inherit")
         if mode == "yes":
             return True
@@ -543,15 +569,35 @@ class KidQuestModel:
         task = next((t for t in self.data["tasks"] if t["id"] == inst["task_id"]), None)
         child = self.child(inst["child_id"])
         self._finish(inst, task, child, approved_by_parent=True)
-        grade_s = str(grade) if grade not in (None, "") else None
-        if grade_s and task and task.get("grading") and grade_s in GRADES:
-            inst["grade"] = grade_s
-            bonus = int((task.get("grade_bonus") or {}).get(grade_s, 0))
+        level = self.rating_level(task, grade)
+        if level:
+            key, label, bonus = level
+            inst["grade"] = key
+            inst["level_label"] = label
             inst["bonus"] = bonus
             if bonus:
                 self._award(child, bonus)
-            self.log("grade", child["id"], task["title"], bonus, grade=grade_s)
+            self.log("grade", child["id"], task["title"], bonus, grade=key, label=label,
+                     rating=task.get("rating", "grade"))
         return inst
+
+    @staticmethod
+    def rating_level(task: dict[str, Any] | None, key: Any) -> tuple[str, str, int] | None:
+        """Translate a chosen rating level into (key, label, bonus)."""
+        if not task or key in (None, ""):
+            return None
+        key = str(key)
+        rating = task.get("rating", "grade" if task.get("grading") else "none")
+        if rating == "grade" and key in GRADES:
+            return key, key, int((task.get("grade_bonus") or {}).get(key, 0))
+        if rating == "stars" and key in STARS:
+            return key, "★" * int(key), int((task.get("stars_bonus") or {}).get(key, 0))
+        if rating == "custom" and key.startswith("c") and key[1:].isdigit():
+            levels = task.get("custom_levels") or []
+            idx = int(key[1:])
+            if idx < len(levels):
+                return key, levels[idx]["label"], int(levels[idx].get("bonus", 0))
+        return None
 
     def approve_all(self, child_id: str | None = None) -> int:
         count = 0
@@ -924,8 +970,11 @@ STARTER = {
             {"title": "Tisch decken", "icon": "🍽️", "points": 2, "slot": "evening", "schedule": "daily",
              "required": False},
             {"title": "Zimmer aufräumen", "icon": "🧸", "points": 5, "slot": "any", "schedule": "weekly"},
-            {"title": "Arbeitsblatt / Test", "icon": "📝", "points": 2, "schedule": "once", "grading": True,
+            {"title": "Arbeitsblatt / Test", "icon": "📝", "points": 2, "schedule": "once", "rating": "grade",
              "required": False, "active": False},
+            {"title": "Zimmer besonders ordentlich", "icon": "✨", "points": 2, "schedule": "weekly", "rating": "custom",
+             "custom_levels": [{"label": "Blitzblank 🌟", "bonus": 5}, {"label": "Ordentlich 👍", "bonus": 2},
+                               {"label": "Ganz okay", "bonus": 0}], "required": False, "active": False},
         ],
         "shop": [
             {"name": "30 Minuten Tablet", "icon": "📱", "price": 10, "delivery": False},
@@ -944,8 +993,11 @@ STARTER = {
             {"title": "Set the table", "icon": "🍽️", "points": 2, "slot": "evening", "schedule": "daily",
              "required": False},
             {"title": "Tidy your room", "icon": "🧸", "points": 5, "slot": "any", "schedule": "weekly"},
-            {"title": "Worksheet / test", "icon": "📝", "points": 2, "schedule": "once", "grading": True,
+            {"title": "Worksheet / test", "icon": "📝", "points": 2, "schedule": "once", "rating": "grade",
              "required": False, "active": False},
+            {"title": "Extra tidy room", "icon": "✨", "points": 2, "schedule": "weekly", "rating": "custom",
+             "custom_levels": [{"label": "Spotless 🌟", "bonus": 5}, {"label": "Tidy 👍", "bonus": 2},
+                               {"label": "Okay", "bonus": 0}], "required": False, "active": False},
         ],
         "shop": [
             {"name": "30 minutes tablet", "icon": "📱", "price": 10, "delivery": False},

@@ -157,3 +157,28 @@ def test_multiple_slots_and_migration():
     m2.ensure_instances()
     assert len(m2.data["instances"]) == 1
     assert m2.data["instances"][0]["period"] == "2026-12-14#morning"
+
+
+def test_ratings_stars_custom_and_legacy():
+    m, _ = make(approval_required=False)
+    kid = m.add_child("Lio")
+    stars = m.add_task({"title": "Tisch decken", "points": 2, "rating": "stars", "stars_bonus": {"5": 4, "4": 2}})
+    custom = m.add_task({"title": "Zimmer", "points": 1, "rating": "custom",
+                         "custom_levels": [{"label": "Blitzblank", "bonus": 5}, {"label": "", "bonus": 9},
+                                           {"label": "Okay", "bonus": 0}]})
+    legacy = m.add_task({"title": "Test", "points": 1, "grading": True})
+    assert legacy["rating"] == "grade" and custom["custom_levels"][1]["label"] == "Okay"
+    for t, key, expect in [(stars, "5", 2 + 4), (custom, "c0", 1 + 5), (legacy, "2", 1 + 3)]:
+        inst = next(i for i in m.data["instances"] if i["task_id"] == t["id"])
+        before = kid["points"]
+        m.complete(inst["id"])
+        assert inst["status"] == "pending"  # rated quests always wait for a parent
+        m.approve(inst["id"], key)
+        assert kid["points"] - before == expect
+    assert any(h.get("label") == "Blitzblank" for h in m.data["history"])
+    # no rating chosen: just the normal points
+    t = m.add_task({"title": "Extra", "points": 3, "rating": "stars"})
+    inst = next(i for i in m.data["instances"] if i["task_id"] == t["id"])
+    before = kid["points"]
+    m.complete(inst["id"]); m.approve(inst["id"], None)
+    assert kid["points"] - before == 3

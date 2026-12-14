@@ -36,7 +36,7 @@
         }
       },
       "rules": {
-        "title": "Spielregeln ⚙️",
+        "title": "Regeln & Abläufe ⚙️",
         "description": "Die wichtigsten Regeln. Alles weitere findest du später in den Optionen oder im Elternbereich der Karte.",
         "data": {
           "starter_pack": "Beispiel-Aufgaben und Belohnungen anlegen",
@@ -86,14 +86,14 @@
         "title": "KidQuest Optionen",
         "description": "Kinder, Aufgaben und den Shop verwaltest du bequem direkt in der KidQuest-Karte. Hier findest du die Grundeinstellungen.",
         "menu_options": {
-          "rules": "⚙️ Spielregeln & Darstellung",
+          "rules": "⚙️ Regeln & Darstellung",
           "parents": "🔐 Eltern & PIN",
           "notify": "📲 Benachrichtigungen",
           "dashboard": "🧩 Dashboard-Code anzeigen"
         }
       },
       "rules": {
-        "title": "Spielregeln & Darstellung",
+        "title": "Regeln & Darstellung",
         "data": {
           "currency_name": "Name der Währung",
           "currency_icon": "Emoji der Währung",
