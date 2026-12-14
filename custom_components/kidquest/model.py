@@ -29,6 +29,8 @@ DEFAULT_GRADE_BONUS = {"1": 5, "2": 3, "3": 1}
 STARS = ("1", "2", "3", "4", "5")
 DEFAULT_STARS_BONUS = {"5": 5, "4": 3, "3": 1}
 RATINGS = ("none", "grade", "stars", "custom")
+DELIVERY_MODES = ("pickup", "bring", "appointment", "instant", "auto")
+HANDOVER_MODES = ("pickup", "bring", "appointment")
 REWARD_ACTIONS = ("none", "timer", "number", "script")
 ANIMATIONS = ("none", "float", "wiggle", "pulse", "spin", "sparkle", "bounce", "swing", "jelly",
               "tada", "heartbeat", "flip", "rainbow", "shine", "glow", "zoom", "shake", "rocket")
@@ -103,6 +105,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "notify_services": [],
     "notify_persistent": True,
     "parent_title": "",
+    "parent_names": [],
     "notify_done": True,
     "notify_purchase": True,
     "sidebar": True,
@@ -160,9 +163,22 @@ class KidQuestModel:
             inst["slot"] = slot
             if task.get("schedule") in ("daily", "weekdays") and slot != "any" and "#" not in inst["period"]:
                 inst["period"] = f"{inst['period']}#{slot}"
+        for task in self.data["tasks"]:
+            task.setdefault("streak", bool(task.get("required", True)))
         for item in self.data["shop"]:
             item.setdefault("action", {"type": "none"})
             item.setdefault("animation", "none")
+            if "delivery_mode" not in item:
+                if (item.get("action") or {}).get("type", "none") != "none":
+                    item["delivery_mode"] = "auto"
+                else:
+                    item["delivery_mode"] = "pickup" if item.get("delivery", True) else "instant"
+            item.setdefault("delivery_note", "")
+            item.setdefault("giver", "")
+        for child in self.data["children"]:
+            child.setdefault("avatar_anim", "none")
+        if not self.settings.get("parent_names") and self.settings.get("parent_title"):
+            self.settings["parent_names"] = [self.settings["parent_title"]]
 
     # ------------------------------------------------------------------ time
     @property
@@ -258,6 +274,7 @@ class KidQuestModel:
             "streak": 0,
             "best_streak": 0,
             "daily_goal": 0,
+            "avatar_anim": "none",
         }
         self.data["children"].append(child)
         self.ensure_instances()
@@ -275,6 +292,8 @@ class KidQuestModel:
             child["name"] = name
         if "avatar" in changes:
             child["avatar"] = _clean_str(changes["avatar"], 16) or child["avatar"]
+        if "avatar_anim" in changes:
+            child["avatar_anim"] = changes["avatar_anim"] if changes["avatar_anim"] in ANIMATIONS else "none"
         if "color" in changes:
             child["color"] = _clean_str(changes["color"], 9) or child["color"]
         if "user_id" in changes:
@@ -375,7 +394,14 @@ class KidQuestModel:
         if "due_time" in raw or base is None:
             task["due_time"] = _time_or_none(raw.get("due_time"))
         if "approval" in raw or base is None:
-            task["approval"] = raw.get("approval") if raw.get("approval") in APPROVAL else "inherit"
+            appr = raw.get("approval")
+            if isinstance(appr, bool):
+                appr = "yes" if appr else "no"
+            if appr not in APPROVAL:
+                appr = "inherit"  # follows the global default until a parent decides per task
+            task["approval"] = appr
+        if "streak" in raw or base is None:
+            task["streak"] = bool(raw.get("streak", raw.get("required", True)))
         if "required" in raw or base is None:
             task["required"] = bool(raw.get("required", True))
         if "penalty" in raw or base is None:
@@ -694,9 +720,11 @@ class KidQuestModel:
     def _evaluate_streaks(self, day: date) -> None:
         day_s = day.isoformat()
         for child in self.data["children"]:
+            tasks = {t["id"]: t for t in self.data["tasks"]}
             due = [i for i in self.data["instances"]
                    if i["child_id"] == child["id"] and i.get("valid_until") == day_s
-                   and i.get("date") == day_s]
+                   and i.get("date") == day_s
+                   and tasks.get(i["task_id"], {}).get("streak", True)]
             if not due:
                 continue  # free day keeps the streak
             if all(i["status"] in ("done", "pending") for i in due):
@@ -735,8 +763,19 @@ class KidQuestModel:
         if "child_ids" in raw or base is None:
             valid = {c["id"] for c in self.data["children"]}
             item["child_ids"] = [c for c in (raw.get("child_ids") or []) if c in valid]
-        if "delivery" in raw or base is None:
-            item["delivery"] = bool(raw.get("delivery", True))
+        if "delivery_mode" in raw or "delivery" in raw or base is None:
+            mode = raw.get("delivery_mode")
+            raw_act = raw.get("action") if isinstance(raw.get("action"), dict) else {}
+            if mode not in DELIVERY_MODES:
+                if raw_act.get("type", "none") in REWARD_ACTIONS and raw_act.get("type", "none") != "none":
+                    mode = "auto"
+                else:
+                    mode = "pickup" if raw.get("delivery", True) else "instant"
+            item["delivery_mode"] = mode
+        if "delivery_note" in raw or base is None:
+            item["delivery_note"] = _clean_str(raw.get("delivery_note"), 120)
+        if "giver" in raw or base is None:
+            item["giver"] = _clean_str(raw.get("giver"), 30)
         if "active" in raw or base is None:
             item["active"] = bool(raw.get("active", True))
         if "color" in raw or base is None:
@@ -755,8 +794,11 @@ class KidQuestModel:
                 "minutes": _int(act.get("minutes", 30), 30, 1, 1440),
                 "value": _int(act.get("value", 30), 30, -100000, 100000),
             }
-            if typ == "timer":
-                item["delivery"] = False  # Home Assistant hands it over
+        if item.get("delivery_mode") == "auto" and (item.get("action") or {}).get("type", "none") == "none":
+            item["delivery_mode"] = "instant"
+        if (item.get("action") or {}).get("type", "none") != "none" and item.get("delivery_mode") != "auto":
+            item["action"]["type"] = "none"  # only automatic rewards run an action
+        item["delivery"] = item.get("delivery_mode") in HANDOVER_MODES
         return item
 
     def add_item(self, raw: dict[str, Any]) -> dict[str, Any]:
@@ -816,6 +858,9 @@ class KidQuestModel:
             "price": item["price"],
             "ts": self._ts(),
             "delivery": bool(item.get("delivery")),
+            "delivery_mode": item.get("delivery_mode", "pickup"),
+            "delivery_note": item.get("delivery_note", ""),
+            "giver": item.get("giver", ""),
             "delivered_at": None if item.get("delivery") else self._ts(),
             "refunded": False,
             "action": dict(item.get("action") or {"type": "none"}),
@@ -899,6 +944,7 @@ class KidQuestModel:
         "notify_services": lambda v: [str(x) for x in (v or []) if str(x).startswith("notify.")][:10],
         "notify_persistent": bool,
         "parent_title": lambda v: _clean_str(v, 40),
+        "parent_names": lambda v: [n for n in (_clean_str(x, 30) for x in (v or [])) if n][:4],
         "sidebar": bool,
         "parents": lambda v: [str(x) for x in (v or [])][:20],
     }
@@ -977,11 +1023,11 @@ STARTER = {
                                {"label": "Ganz okay", "bonus": 0}], "required": False, "active": False},
         ],
         "shop": [
-            {"name": "30 Minuten Tablet", "icon": "📱", "price": 10, "delivery": False},
+            {"name": "30 Minuten Tablet", "icon": "📱", "price": 10, "delivery_mode": "instant"},
             {"name": "Überraschung", "icon": "🎁", "price": 25, "animation": "wiggle"},
             {"name": "Eis essen", "icon": "🍦", "price": 15},
             {"name": "Film aussuchen", "icon": "🍿", "price": 25},
-            {"name": "Ausflug nach Wahl", "icon": "🎢", "price": 80},
+            {"name": "Ausflug nach Wahl", "icon": "🎢", "price": 80, "delivery_mode": "appointment"},
         ],
     },
     "en": {
@@ -1000,11 +1046,11 @@ STARTER = {
                                {"label": "Okay", "bonus": 0}], "required": False, "active": False},
         ],
         "shop": [
-            {"name": "30 minutes tablet", "icon": "📱", "price": 10, "delivery": False},
+            {"name": "30 minutes tablet", "icon": "📱", "price": 10, "delivery_mode": "instant"},
             {"name": "Surprise", "icon": "🎁", "price": 25, "animation": "wiggle"},
             {"name": "Ice cream", "icon": "🍦", "price": 15},
             {"name": "Pick the movie", "icon": "🍿", "price": 25},
-            {"name": "Day trip of your choice", "icon": "🎢", "price": 80},
+            {"name": "Day trip of your choice", "icon": "🎢", "price": 80, "delivery_mode": "appointment"},
         ],
     },
 }

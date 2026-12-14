@@ -38,7 +38,10 @@ NOTIFY_TEXT = {
         "reject": "↩️ Nochmal",
         "buy_title": "🎁 {child} hat eine Belohnung eingelöst",
         "buy_msg": "„{item}“ für {price} {cur}.",
-        "buy_msg_delivery": "„{item}“ für {price} {cur}. {child} möchte die Belohnung bei dir abholen.",
+        "buy_msg_delivery": "„{item}“ für {price} {cur}. {child} möchte die Belohnung bei {giver} abholen.",
+        "buy_msg_bring": "„{item}“ für {price} {cur}. Bitte bringt sie {child} vorbei.",
+        "buy_msg_appointment": "„{item}“ für {price} {cur}. Macht zusammen einen Termin aus.",
+        "giver_any": "euch",
         "buy_msg_timer": "„{item}“ für {price} {cur}. {entity} ist jetzt {minutes} Minuten freigegeben.",
         "buy_msg_action": "„{item}“ für {price} {cur}. Die verknüpfte Aktion wurde ausgeführt.",
         "timer_end_title": "⏱️ Zeit abgelaufen",
@@ -53,7 +56,10 @@ NOTIFY_TEXT = {
         "reject": "↩️ Redo",
         "buy_title": "🎁 {child} redeemed a reward",
         "buy_msg": "“{item}” for {price} {cur}.",
-        "buy_msg_delivery": "“{item}” for {price} {cur}. {child} would like to pick it up from you.",
+        "buy_msg_delivery": "“{item}” for {price} {cur}. {child} would like to pick it up from {giver}.",
+        "buy_msg_bring": "“{item}” for {price} {cur}. Please bring it to {child}.",
+        "buy_msg_appointment": "“{item}” for {price} {cur}. Find a date together.",
+        "giver_any": "you",
         "buy_msg_timer": "“{item}” for {price} {cur}. {entity} is now enabled for {minutes} minutes.",
         "buy_msg_action": "“{item}” for {price} {cur}. The linked action was run.",
         "timer_end_title": "⏱️ Time is up",
@@ -193,13 +199,16 @@ class KidQuestRuntime:
             key = "buy_msg_timer"
         elif action.get("type") in ("number", "script"):
             key = "buy_msg_action"
-        elif purchase.get("delivery"):
-            key = "buy_msg_delivery"
         else:
-            key = "buy_msg"
+            key = {"pickup": "buy_msg_delivery", "bring": "buy_msg_bring",
+                   "appointment": "buy_msg_appointment"}.get(purchase.get("delivery_mode")
+                                                             or ("pickup" if purchase.get("delivery") else ""),
+                                                             "buy_msg")
         await self.async_notify(
             texts["buy_title"].format(child=child["name"]),
-            texts[key].format(item=purchase["name"], price=purchase["price"], cur=cur, child=child["name"],
+            (texts[key] + (" 📝 " + purchase["delivery_note"].replace("{", "{{").replace("}", "}}") if purchase.get("delivery_note") else "")).format(
+                              item=purchase["name"], price=purchase["price"], cur=cur, child=child["name"],
+                              giver=purchase.get("giver") or texts["giver_any"],
                               entity=self._entity_name(action.get("entity_id", "")),
                               minutes=action.get("minutes", 0)),
             {"tag": f"kidquest_buy_{purchase['id']}", "group": "kidquest"},

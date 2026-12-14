@@ -1,5 +1,5 @@
 /* KidQuest card – https://github.com/Snake-23/kidquest */
-const KQ_VERSION = "1.2.0";
+const KQ_VERSION = "1.3.0";
 
 const KQ_I18N = {
   de: {
@@ -55,7 +55,7 @@ const KQ_I18N = {
     purchases: "Käufe", clear_history: "Verlauf leeren", clear_q: "Verlauf und erledigte Käufe löschen?",
     all_kids: "Alle",
     s_game: "Regeln & Abläufe", s_currency: "Währung", s_currency_name: "Name", s_currency_icon: "Emoji",
-    s_approval: "Eltern bestätigen erledigte Aufgaben", s_kid_undo: "Kinder dürfen „Erledigt“ zurücknehmen",
+    s_approval: "Neue Aufgaben brauchen eine Freigabe durch Eltern", s_kid_undo: "Kinder dürfen „Erledigt“ zurücknehmen",
     s_shop_lock: "Shop erst nach allen Pflichtaufgaben", s_carry: "Unerledigtes in den nächsten Tag mitnehmen",
     s_day_start: "Neuer Tag beginnt um", s_streak_days: "Serien-Bonus alle … Tage (0 = aus)",
     s_streak_bonus: "Serien-Bonus", s_show: "Darstellung", s_leaderboard: "Rangliste anzeigen",
@@ -124,6 +124,22 @@ const KQ_I18N = {
     level_ph: "z. B. Ohne Erinnerung", level_add: "Stufe hinzufügen", e_levels_required: "Bitte lege mindestens eine Stufe mit Namen an.",
     anim_bounce: "Hüpfen", anim_swing: "Pendeln", anim_shake: "Zittern", anim_jelly: "Wabbeln", anim_tada: "Tadaa", anim_heartbeat: "Herzschlag",
     anim_zoom: "Zoomen", anim_flip: "Wenden", anim_rocket: "Abheben", anim_glow: "Leuchten", anim_shine: "Glanz", anim_rainbow: "Regenbogen",
+    or: "oder", avatar_anim: "Avatar-Animation",
+    dm_title: "Wie bekommt das Kind die Belohnung?", dm_pickup: "Abholen", dm_bring: "Wird gebracht", dm_appointment: "Termin ausmachen", dm_instant: "Sofort gültig", dm_auto: "Automatisch über Home Assistant",
+    dm_short_pickup: "Abholen", dm_short_bring: "Wird gebracht", dm_short_appointment: "Termin", dm_short_instant: "Sofort",
+    dm_giver: "Wer übergibt?", dm_note: "Hinweis für das Kind (optional)", dm_preview: "So erfährt es das Kind:",
+    dm_note_ph_pickup: "z. B. liegt im Schrank im Flur", dm_note_ph_bring: "z. B. heute nach dem Abendessen", dm_note_ph_appointment: "z. B. am Wochenende", dm_note_ph_instant: "z. B. gilt bis zum Abendbrot", dm_note_ph_auto: "z. B. erst nach den Hausaufgaben",
+    how_title: "So bekommst du es:", bought_lead: "Du hast „{t}“ eingelöst.",
+    how_pickup: "Hol dir deine Belohnung bei {giver} ab.", how_bring: "{giver} bringt dir deine Belohnung vorbei.", how_appointment: "Such dir mit {giver} einen passenden Termin aus.",
+    how_instant: "Die Belohnung gilt ab sofort. Viel Spaß!", how_timer: "{e} wird sofort für {m} Minuten freigeschaltet. Viel Spaß!", how_action: "Es geht sofort automatisch los. Viel Spaß!",
+    st_pickup: "Bei {giver} abholen", st_bring: "Wird dir gebracht", st_appointment: "Termin mit {giver} ausmachen", valid_now: "Sofort gültig",
+    approval_toggle: "Eltern müssen bestätigen", approval_hint: "Aus: Die Punkte gibt es sofort beim Abhaken.", approval_rating_hint: "Aufgaben mit Bewertung bestätigt ihr immer, damit ihr bewerten könnt.",
+    streak_toggle: "Zählt für die Serie", streak_hint: "Nur Aufgaben mit 🔥 müssen jeden Tag geschafft werden, damit die Serie weiterläuft.", streak_chip: "Serie",
+    streak_safe: "Serie für heute gesichert! Das wird Tag {n}.",
+    streak_keep: "Noch {n} 🔥-Aufgaben, dann hält deine {d}-Tage-Serie", streak_keep_one: "Noch eine 🔥-Aufgabe, dann hält deine {d}-Tage-Serie",
+    streak_start: "Schaffe {n} 🔥-Aufgaben und starte eine Serie", streak_start_one: "Schaffe die 🔥-Aufgabe und starte eine Serie",
+    s_parent_names: "So nennen euch die Kinder", pn_ph: ["z. B. Mama", "z. B. Papa", "z. B. Oma", "z. B. Opa"], pn_add: "Weitere Person",
+    pn_hint: "Erscheint z. B. in „Hol dir deine Belohnung bei {p} ab“. Pro Belohnung kannst du auch festlegen, wer übergibt.",
   },
   en: {
     morning: "Good morning", hello: "Hi", evening: "Good evening",
@@ -178,7 +194,7 @@ const KQ_I18N = {
     purchases: "Purchases", clear_history: "Clear history", clear_q: "Delete history and completed purchases?",
     all_kids: "All",
     s_game: "Rules & routines", s_currency: "Currency", s_currency_name: "Name", s_currency_icon: "Emoji",
-    s_approval: "Parents approve completed quests", s_kid_undo: "Kids may undo “done”",
+    s_approval: "New quests need parent approval", s_kid_undo: "Kids may undo “done”",
     s_shop_lock: "Shop opens after all required quests", s_carry: "Carry unfinished quests to the next day",
     s_day_start: "A new day starts at", s_streak_days: "Streak bonus every … days (0 = off)",
     s_streak_bonus: "Streak bonus", s_show: "Appearance", s_leaderboard: "Show ranking",
@@ -247,6 +263,22 @@ const KQ_I18N = {
     level_ph: "e.g. Without a reminder", level_add: "Add level", e_levels_required: "Please add at least one named level.",
     anim_bounce: "Bounce", anim_swing: "Swing", anim_shake: "Shake", anim_jelly: "Jelly", anim_tada: "Tada", anim_heartbeat: "Heartbeat",
     anim_zoom: "Zoom", anim_flip: "Flip", anim_rocket: "Lift off", anim_glow: "Glow", anim_shine: "Shine", anim_rainbow: "Rainbow",
+    or: "or", avatar_anim: "Avatar animation",
+    dm_title: "How does the child get the reward?", dm_pickup: "Pick up", dm_bring: "Brought over", dm_appointment: "Arrange a date", dm_instant: "Valid instantly", dm_auto: "Automatically via Home Assistant",
+    dm_short_pickup: "Pick up", dm_short_bring: "Brought", dm_short_appointment: "Date", dm_short_instant: "Instant",
+    dm_giver: "Who hands it over?", dm_note: "Note for the child (optional)", dm_preview: "What the child will read:",
+    dm_note_ph_pickup: "e.g. it's in the hallway cupboard", dm_note_ph_bring: "e.g. tonight after dinner", dm_note_ph_appointment: "e.g. at the weekend", dm_note_ph_instant: "e.g. valid until dinner", dm_note_ph_auto: "e.g. only after homework",
+    how_title: "How you get it:", bought_lead: "You redeemed “{t}”.",
+    how_pickup: "Pick up your reward from {giver}.", how_bring: "{giver} will bring your reward to you.", how_appointment: "Pick a good date together with {giver}.",
+    how_instant: "The reward is valid right away. Have fun!", how_timer: "{e} is unlocked for {m} minutes right now. Have fun!", how_action: "It starts automatically right away. Have fun!",
+    st_pickup: "Pick up from {giver}", st_bring: "On its way to you", st_appointment: "Arrange a date with {giver}", valid_now: "Valid now",
+    approval_toggle: "Parents must approve", approval_hint: "Off: points are awarded as soon as it's ticked off.", approval_rating_hint: "Rated quests are always approved so you can rate them.",
+    streak_toggle: "Counts for the streak", streak_hint: "Only quests with 🔥 have to be done every day to keep the streak going.", streak_chip: "streak",
+    streak_safe: "Streak saved for today! This will be day {n}.",
+    streak_keep: "{n} more 🔥 quests to keep your {d}-day streak", streak_keep_one: "One more 🔥 quest to keep your {d}-day streak",
+    streak_start: "Finish {n} 🔥 quests to start a streak", streak_start_one: "Finish the 🔥 quest to start a streak",
+    s_parent_names: "What the kids call you", pn_ph: ["e.g. Mum", "e.g. Dad", "e.g. Grandma", "e.g. Grandpa"], pn_add: "Add person",
+    pn_hint: "Used e.g. in “Pick up your reward from {p}”. You can also choose per reward who hands it over.",
   },
 };
 

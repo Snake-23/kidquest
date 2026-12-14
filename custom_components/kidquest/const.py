@@ -3,7 +3,7 @@ from __future__ import annotations
 
 DOMAIN = "kidquest"
 NAME = "KidQuest"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 PLATFORMS = ["sensor"]
 

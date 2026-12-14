@@ -53,6 +53,10 @@ def _lang(hass) -> str:
     return "de" if str(hass.config.language or "").startswith("de") else "en"
 
 
+def _split_names(text: str) -> list[str]:
+    return [n.strip() for n in str(text or "").replace(";", ",").split(",") if n.strip()][:4]
+
+
 def _pin_ok(pin: str) -> bool:
     return not pin or (pin.isdigit() and 4 <= len(pin) <= 8)
 
@@ -150,6 +154,7 @@ class KidQuestConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 self._data[CONF_PARENTS] = user_input.get(CONF_PARENTS, [])
                 self._data[CONF_PIN] = pin
+                self._data["parent_names"] = _split_names(user_input.get("parent_names", ""))
                 return await self.async_step_notify()
         users = await _user_options(self.hass)
         schema: dict[Any, Any] = {}
@@ -157,6 +162,7 @@ class KidQuestConfigFlow(ConfigFlow, domain=DOMAIN):
             schema[vol.Optional(CONF_PARENTS, default=[])] = SelectSelector(
                 SelectSelectorConfig(options=users, multiple=True, mode=SelectSelectorMode.LIST)
             )
+        schema[vol.Optional("parent_names", default="Mama, Papa" if _lang(self.hass) == "de" else "Mum, Dad")] = TextSelector()
         schema[vol.Optional(CONF_PIN)] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
         return self.async_show_form(step_id="parents", data_schema=vol.Schema(schema), errors=errors)
 
@@ -220,6 +226,10 @@ class KidQuestOptionsFlow(OptionsFlow):
     async def _save(self, changes: dict[str, Any]) -> ConfigFlowResult:
         from .websocket import run_action  # pylint: disable=import-outside-toplevel
 
+        if isinstance(changes.get("parent_names"), str):
+            changes["parent_names"] = _split_names(changes["parent_names"])
+            changes["parent_title"] = ""
+
         await run_action(self._runtime(), "settings", changes, is_parent=True, own_child=None)
         return self.async_create_entry(title="", data={})
 
@@ -233,7 +243,7 @@ class KidQuestOptionsFlow(OptionsFlow):
         schema = vol.Schema({
             vol.Required("currency_name", default=settings["currency_name"]): TextSelector(),
             vol.Required("currency_icon", default=settings["currency_icon"]): TextSelector(),
-            vol.Optional("parent_title", default=settings.get("parent_title") or ""): TextSelector(),
+            vol.Optional("parent_names", default=", ".join(settings.get("parent_names") or [])): TextSelector(),
             vol.Required("approval_required", default=settings["approval_required"]): BooleanSelector(),
             vol.Required("kid_undo", default=settings["kid_undo"]): BooleanSelector(),
             vol.Required("shop_lock", default=settings["shop_lock"]): BooleanSelector(),

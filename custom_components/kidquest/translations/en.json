@@ -32,7 +32,11 @@
         "description": "Administrators are always parents. Pick additional users here, for example your partner.\n\nThe **parent PIN** opens the parent area on a shared kids' tablet. Without a PIN only parent users can open it.",
         "data": {
           "parents": "Additional parents",
-          "pin": "Parent PIN (4 to 8 digits, optional)"
+          "pin": "Parent PIN (4 to 8 digits, optional)",
+          "parent_names": "What the kids call you"
+        },
+        "data_description": {
+          "parent_names": "Separate with a comma, e.g. “Mum, Dad” or “Mum, Dad, Grandma”."
         }
       },
       "rules": {
@@ -97,7 +101,7 @@
         "data": {
           "currency_name": "Currency name",
           "currency_icon": "Currency emoji",
-          "approval_required": "Parents approve completed tasks",
+          "approval_required": "New quests need parent approval",
           "kid_undo": "Kids may undo “done” while it is not approved yet",
           "shop_lock": "Lock the shop until all required tasks are done",
           "carry_over": "Carry unfinished tasks into the next day",
@@ -108,13 +112,13 @@
           "sounds": "Sounds on success",
           "confetti": "Confetti animation",
           "sidebar": "Show KidQuest in the sidebar",
-          "parent_title": "What the kids call you"
+          "parent_names": "What the kids call you"
         },
         "data_description": {
           "carry_over": "Off: missed tasks expire overnight (optionally with a penalty). On: they stay visible and are marked overdue.",
           "streak_days": "Finishing all tasks on this many days in a row earns the bonus. 0 turns it off.",
           "show_leaderboard": "Consider turning this off for siblings with a big age gap.",
-          "parent_title": "E.g. “mum or dad”, “mum” or “grandma”. Used in sentences like “Pick up your reward from mum or dad”. Empty = mum or dad."
+          "parent_names": "Separate names with a comma, e.g. “Mum, Dad”. Used in sentences like “Pick up your reward from Mum or Dad”."
         }
       },
       "parents": {

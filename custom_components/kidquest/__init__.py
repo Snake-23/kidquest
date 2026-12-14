@@ -65,6 +65,7 @@ def _apply_wizard(runtime: KidQuestRuntime, data: dict[str, Any]) -> None:
             "day_start": data.get(CONF_DAY_START, "00:00"),
             "sidebar": data.get(CONF_SIDEBAR, True),
             "parents": data.get(CONF_PARENTS, []),
+            "parent_names": data.get("parent_names", []),
             "notify_persistent": data.get("notify_persistent", True),
             "notify_services": data.get("notify_services", []),
             "notify_done": data.get("notify_done", True),

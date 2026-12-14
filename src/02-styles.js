@@ -363,11 +363,11 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
 .timerban small{display:block;color:var(--kq-sub);font-weight:700;font-size:12px}
 .tleft{font-weight:900;font-size:16px;color:var(--kq-ok);white-space:nowrap;font-variant-numeric:tabular-nums}
 .actbox{padding:12px;border-radius:18px;background:var(--kq-glass);border:1px solid var(--kq-line)}
-.media.fx-float img,.media.fx-float .em,.big.fx-float{animation:kqfx-float 3.2s ease-in-out infinite}
-.media.fx-wiggle img,.media.fx-wiggle .em,.big.fx-wiggle{animation:kqfx-wiggle 2.4s ease-in-out infinite;transform-origin:50% 80%}
-.media.fx-pulse img,.media.fx-pulse .em,.big.fx-pulse{animation:kqfx-pulse 1.8s ease-in-out infinite}
-.media.fx-spin img,.media.fx-spin .em,.big.fx-spin{animation:kqfx-spin 6s linear infinite}
-.media.fx-sparkle img,.media.fx-sparkle .em,.big.fx-sparkle{animation:kqfx-glow 2.2s ease-in-out infinite}
+.media.fx-float img,.media.fx-float .em,.big.fx-float,.avatar.fx-float .avi{animation:kqfx-float 3.2s ease-in-out infinite}
+.media.fx-wiggle img,.media.fx-wiggle .em,.big.fx-wiggle,.avatar.fx-wiggle .avi{animation:kqfx-wiggle 2.4s ease-in-out infinite;transform-origin:50% 80%}
+.media.fx-pulse img,.media.fx-pulse .em,.big.fx-pulse,.avatar.fx-pulse .avi{animation:kqfx-pulse 1.8s ease-in-out infinite}
+.media.fx-spin img,.media.fx-spin .em,.big.fx-spin,.avatar.fx-spin .avi{animation:kqfx-spin 6s linear infinite}
+.media.fx-sparkle img,.media.fx-sparkle .em,.big.fx-sparkle,.avatar.fx-sparkle .avi{animation:kqfx-glow 2.2s ease-in-out infinite}
 .media.fx-sparkle::before{content:"✦ ✧ ✦";position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;align-items:flex-start;justify-content:space-around;padding-top:18%;font-size:18px;color:#fff8d6;text-shadow:0 0 10px #fde68a;letter-spacing:40px;animation:kqfx-twinkle 1.6s ease-in-out infinite}
 @keyframes kqfx-float{50%{transform:translateY(-8%)}}
 @keyframes kqfx-wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-9deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
@@ -453,17 +453,17 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
 .gpick.custom{grid-template-columns:1fr}
 .gpick.custom b{font-size:17px;text-align:left}
 .media[class*="fx-"] img,.media[class*="fx-"] .em{will-change:transform}
-.media.fx-bounce img,.media.fx-bounce .em,.big.fx-bounce{animation:kqfx-bounce 1.6s cubic-bezier(.3,0,.3,1) infinite}
-.media.fx-swing img,.media.fx-swing .em,.big.fx-swing{animation:kqfx-swing 2.6s ease-in-out infinite;transform-origin:50% 0}
-.media.fx-shake img,.media.fx-shake .em,.big.fx-shake{animation:kqfx-shake 2.8s linear infinite}
-.media.fx-jelly img,.media.fx-jelly .em,.big.fx-jelly{animation:kqfx-jelly 2.2s ease-in-out infinite}
-.media.fx-tada img,.media.fx-tada .em,.big.fx-tada{animation:kqfx-tada 2.6s ease-in-out infinite}
-.media.fx-heartbeat img,.media.fx-heartbeat .em,.big.fx-heartbeat{animation:kqfx-heart 1.5s ease-in-out infinite}
-.media.fx-zoom img,.media.fx-zoom .em,.big.fx-zoom{animation:kqfx-zoom 3.4s ease-in-out infinite}
-.media.fx-flip img,.media.fx-flip .em,.big.fx-flip{animation:kqfx-flip 3.6s ease-in-out infinite}
-.media.fx-rocket img,.media.fx-rocket .em,.big.fx-rocket{animation:kqfx-rocket 3s ease-in infinite}
-.media.fx-glow img,.media.fx-glow .em,.big.fx-glow{animation:kqfx-glow2 2.4s ease-in-out infinite}
-.media.fx-rainbow img,.media.fx-rainbow .em,.big.fx-rainbow{animation:kqfx-rainbow 4s linear infinite}
+.media.fx-bounce img,.media.fx-bounce .em,.big.fx-bounce,.avatar.fx-bounce .avi{animation:kqfx-bounce 1.6s cubic-bezier(.3,0,.3,1) infinite}
+.media.fx-swing img,.media.fx-swing .em,.big.fx-swing,.avatar.fx-swing .avi{animation:kqfx-swing 2.6s ease-in-out infinite;transform-origin:50% 0}
+.media.fx-shake img,.media.fx-shake .em,.big.fx-shake,.avatar.fx-shake .avi{animation:kqfx-shake 2.8s linear infinite}
+.media.fx-jelly img,.media.fx-jelly .em,.big.fx-jelly,.avatar.fx-jelly .avi{animation:kqfx-jelly 2.2s ease-in-out infinite}
+.media.fx-tada img,.media.fx-tada .em,.big.fx-tada,.avatar.fx-tada .avi{animation:kqfx-tada 2.6s ease-in-out infinite}
+.media.fx-heartbeat img,.media.fx-heartbeat .em,.big.fx-heartbeat,.avatar.fx-heartbeat .avi{animation:kqfx-heart 1.5s ease-in-out infinite}
+.media.fx-zoom img,.media.fx-zoom .em,.big.fx-zoom,.avatar.fx-zoom .avi{animation:kqfx-zoom 3.4s ease-in-out infinite}
+.media.fx-flip img,.media.fx-flip .em,.big.fx-flip,.avatar.fx-flip .avi{animation:kqfx-flip 3.6s ease-in-out infinite}
+.media.fx-rocket img,.media.fx-rocket .em,.big.fx-rocket,.avatar.fx-rocket .avi{animation:kqfx-rocket 3s ease-in infinite}
+.media.fx-glow img,.media.fx-glow .em,.big.fx-glow,.avatar.fx-glow .avi{animation:kqfx-glow2 2.4s ease-in-out infinite}
+.media.fx-rainbow img,.media.fx-rainbow .em,.big.fx-rainbow,.avatar.fx-rainbow .avi{animation:kqfx-rainbow 4s linear infinite}
 .media.fx-rainbow .mbg{animation:kqfx-rainbow 4s linear infinite}
 .media.fx-shine::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:kqfx-shine 2.8s ease-in-out infinite}
 @keyframes kqfx-bounce{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-16%) scale(.96,1.04)}55%{transform:translateY(0) scale(1.06,.94)}65%{transform:translateY(-4%)}}
@@ -478,5 +478,24 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
 @keyframes kqfx-glow2{0%,100%{filter:drop-shadow(0 0 0 rgba(167,139,250,0))}50%{filter:drop-shadow(0 0 18px rgba(167,139,250,.95)) drop-shadow(0 0 30px rgba(236,72,153,.6))}}
 @keyframes kqfx-rainbow{to{filter:hue-rotate(360deg)}}
 @keyframes kqfx-shine{0%,40%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
+
+/* v1.3: streak, delivery, parent names, avatar fx */
+.avatar .avi{display:inline-block;line-height:1}
+.chip.fire{color:#fb923c;background:color-mix(in srgb,#fb923c 16%,transparent)}
+.streakbar{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:14px;border-color:color-mix(in srgb,#fb923c 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,#fb923c 16%,var(--kq-glass)),var(--kq-glass))}
+.streakbar .flame{font-size:30px;animation:kqfx-heart 1.6s ease-in-out infinite;filter:drop-shadow(0 4px 10px rgba(251,146,60,.6))}
+.streakbar b{display:block;font-weight:900;font-size:14.5px;line-height:1.25}
+.streakbar .dots{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.streakbar .dots i{width:22px;height:8px;border-radius:99px;background:var(--kq-glass3)}
+.streakbar .dots i.on{background:linear-gradient(90deg,#fbbf24,#fb923c);box-shadow:0 0 10px rgba(251,146,60,.7)}
+.streakbar .snum{font-size:26px;font-weight:900;color:#fb923c;font-variant-numeric:tabular-nums}
+.streakbar.safe{border-color:color-mix(in srgb,var(--kq-ok) 50%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--kq-ok) 16%,var(--kq-glass)),var(--kq-glass))}
+.howprev{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--kq-glass2);font-weight:750;font-size:13.5px;line-height:1.4}
+.howprev small{display:block;font-size:11.5px;font-weight:900;color:var(--kq-sub);letter-spacing:.03em}
+.howbox{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--kq-glass2);border:1px solid var(--kq-line);font-weight:750;font-size:14px;line-height:1.4;text-align:left}
+.howbox b{display:block;font-size:12px;font-weight:900;color:var(--kq-sub);letter-spacing:.03em;margin-bottom:3px}
+.note{display:block;margin-top:4px;color:var(--kq-sub);font-weight:700}
+.cele p .note{margin-top:8px}
+.pnames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `;

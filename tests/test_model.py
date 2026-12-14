@@ -182,3 +182,30 @@ def test_ratings_stars_custom_and_legacy():
     before = kid["points"]
     m.complete(inst["id"]); m.approve(inst["id"], None)
     assert kid["points"] - before == 3
+
+
+def test_streak_tasks_delivery_modes_and_parents():
+    m, clock = make(approval_required=False, streak_days=0)
+    kid = m.add_child("Lio")
+    a = m.add_task({"title": "Zähne", "streak": True})
+    m.add_task({"title": "Tisch", "streak": False})
+    inst = next(i for i in m.data["instances"] if i["task_id"] == a["id"])
+    m.complete(inst["id"])  # only the streak quest is done
+    clock.dt += timedelta(days=1)
+    m.rollover()
+    assert kid["streak"] == 1
+    # delivery modes
+    it = m.add_item({"name": "Ausflug", "price": 0, "delivery_mode": "appointment", "delivery_note": "Am Wochenende", "giver": "Papa"})
+    assert it["delivery"] is True
+    p = m.buy(it["id"], kid["id"])
+    assert p["delivery_mode"] == "appointment" and p["giver"] == "Papa" and p["delivered_at"] is None
+    inst_item = m.add_item({"name": "Tablet", "price": 0, "delivery_mode": "instant"})
+    assert m.buy(inst_item["id"], kid["id"])["delivered_at"]
+    legacy = m.add_item({"name": "Alt", "price": 0, "delivery": False})
+    assert legacy["delivery_mode"] == "instant"
+    m.update_settings({"parent_names": ["Mama", " ", "Papa"]})
+    assert m.settings["parent_names"] == ["Mama", "Papa"]
+    m.update_child(kid["id"], avatar_anim="bounce")
+    assert kid["avatar_anim"] == "bounce"
+    t = m.add_task({"title": "Frei", "approval": False})
+    assert t["approval"] == "no"

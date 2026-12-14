@@ -19,10 +19,11 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 - **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben. Eine Aufgabe kann **mehreren Tageszeiten** gehören, z. B. Zähne putzen morgens und abends.
 - **Bonus nach Bewertung 🏅:** Beim Freigeben bewertest du die Aufgabe und KidQuest gibt automatisch Extrapunkte. Wahlweise per Schulnote (Arbeitsblatt, Test), mit 1 bis 5 Sternen (Zimmer aufräumen, Tisch decken) oder mit eigenen Stufen wie „Blitzblank“ oder „Ohne Erinnerung“.
 - **Über 300 Symbole mit Suche:** Einfach „Hund“, „Zähne“ oder „Fußball“ eintippen. Eigene Emojis und Home-Assistant-Symbole (`mdi:…`) gehen auch.
-- **Serien-Bonus 🔥** für mehrere Tage am Stück, Wochen-Rangliste für Geschwister, Konfetti und Töne beim Abhaken.
+- **Serien-Bonus 🔥** für mehrere Tage am Stück. Du legst fest, welche Aufgaben für die Serie zählen. Das Kind sieht sie mit 🔥 markiert und einen Serien-Balken, wie viele noch fehlen. Dazu Wochen-Rangliste für Geschwister, Konfetti und Töne beim Abhaken.
 - **Schöner Shop** mit eigenen Fotos. Bilder werden vor dem Hochladen verkleinert und **nie abgeschnitten**: Das ganze Bild ist zu sehen, der Rand wird mit einer unscharfen Version des Bildes gefüllt. Bestand, Sichtbarkeit pro Kind und Übergabe-Liste inklusive.
 - **Belohnungen mit Geräten verbinden 🎮:** Bildschirmzeit für die Switch schaltet z. B. eine Steckdose für 30 Minuten ein und danach automatisch wieder aus. Alternativ wird ein Zahlenwert erhöht oder ein Skript gestartet.
-- **18 Animationen für Belohnungen:** z. B. schweben, hüpfen, wackeln, Herzschlag, abheben, Glanz oder Regenbogen. Animierte GIFs bleiben animiert.
+- **So kommt die Belohnung beim Kind an:** abholen, vorbeibringen, Termin ausmachen, sofort gültig oder automatisch über Home Assistant. Das Kind liest beim Einlösen genau, wie es weitergeht, z. B. „Such dir mit Papa einen passenden Termin aus. 📝 Am Wochenende“.
+- **Animierte Avatare** für die Kinder und **18 Animationen für Belohnungen:** z. B. schweben, hüpfen, wackeln, Herzschlag, abheben, Glanz oder Regenbogen. Animierte GIFs bleiben animiert.
 - **Benachrichtigungen nach Wahl:** in Home Assistant (Glocke), als Push mit Freigeben-Knopf aufs Handy oder über andere Dienste wie Telegram.
 - **Für Handy und Tablet gemacht:** große Tippflächen, Fenster als Bottom-Sheet auf dem Handy, kein Zoomen beim Tippen. Mit nur einem Kind startet die Karte direkt in dessen Ansicht.
 - **Dashboard-Code auf Knopfdruck** im Elternbereich, auch als komplettes Dashboard mit eigener Ansicht pro Kind.
@@ -63,7 +64,7 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen** (unten rechts) → nach **KidQuest** suchen.
 2. **Währung wählen:** Sterne, Münzen, Diamanten … oder etwas Eigenes.
 3. **Kinder eintragen:** z. B. `Lio, Mia`. Avatar und Farbe kannst du später in der Karte ändern.
-4. **Eltern & PIN:** Admins sind automatisch Eltern. Wähle hier weitere Eltern (z. B. deine Partnerin) und vergib einen **Eltern-PIN** (4 bis 8 Ziffern). Der PIN wird für das gemeinsame Kinder-Tablet gebraucht.
+4. **Eltern & PIN:** Admins sind automatisch Eltern. Wähle hier weitere Eltern (z. B. deine Partnerin), trag ein, wie euch die Kinder nennen (z. B. `Mama, Papa`), und vergib einen **Eltern-PIN** (4 bis 8 Ziffern). Der PIN wird für das gemeinsame Kinder-Tablet gebraucht.
 5. **Benachrichtigungen:** in Home Assistant (Glocke), aufs Handy und/oder über weitere Dienste.
 6. **Regeln & Abläufe:** Lass „Beispiel-Aufgaben und Belohnungen anlegen“ an, dann ist sofort alles mit Leben gefüllt.
 
@@ -124,7 +125,8 @@ Die meisten Einstellungen findest du bequem im **Elternbereich → Einstellungen
 
 | Einstellung | Was sie bewirkt |
 |---|---|
-| Eltern bestätigen Aufgaben | Aus: Punkte gibt es sofort. An: Aufgabe wartet auf Freigabe. Pro Aufgabe überschreibbar. |
+| Freigabe durch Eltern | Standard für neue Aufgaben. Pro Aufgabe einfach an oder aus. |
+| So nennen euch die Kinder | Ein Name pro Elternteil, z. B. Mama und Papa (bis zu 4 Personen). |
 | Kinder dürfen zurücknehmen | Ein Kind kann ein versehentliches „Erledigt“ zurücknehmen, solange es noch nicht bestätigt ist. |
 | Shop-Sperre | Der Shop öffnet erst, wenn alle Pflichtaufgaben des Tages erledigt sind. |
 | Unerledigtes mitnehmen | Verpasste Aufgaben bleiben als „überfällig“ stehen, statt über Nacht zu verfallen. |
@@ -137,10 +139,20 @@ Die meisten Einstellungen findest du bequem im **Elternbereich → Einstellungen
 | Benachrichtigungen | Handys der Eltern, die bei wartenden Aufgaben und Käufen benachrichtigt werden. |
 
 ### Aufgaben-Optionen
-Symbol (mit Suche), Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), **eine oder mehrere Tageszeiten** (morgens, mittags, abends), **Bonus je nach Bewertung**, **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Freigabe** (Standard, immer, nie), **Abzug, wenn verpasst** und **Aktiv**.
+Symbol (mit Suche), Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), **eine oder mehrere Tageszeiten** (morgens, mittags, abends), **Bonus je nach Bewertung**, **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Zählt für die Serie 🔥**, **Eltern müssen bestätigen** (an/aus), **Abzug, wenn verpasst** und **Aktiv**.
 
 ### Belohnungen und Bilder
-Name, Beschreibung, Preis, Emoji oder **eigenes Foto** (auch animierte GIFs), **Animation** (18 zur Auswahl), Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **muss übergeben werden** (landet dann in der Übergabe-Liste der Eltern) und aktiv. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
+Name, Beschreibung, Preis, Emoji oder **eigenes Foto** (auch animierte GIFs), **Animation** (18 zur Auswahl), Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **wie das Kind die Belohnung bekommt** und aktiv.
+
+| Übergabe | Was das Kind beim Einlösen liest |
+|---|---|
+| 🤝 Abholen | „Hol dir deine Belohnung bei Mama ab.“ |
+| 🚚 Wird gebracht | „Papa bringt dir deine Belohnung vorbei.“ |
+| 📅 Termin ausmachen | „Such dir mit Mama oder Papa einen passenden Termin aus.“ |
+| ⚡ Sofort gültig | „Die Belohnung gilt ab sofort. Viel Spaß!“ |
+| 🏠 Automatisch | z. B. „Nintendo Switch wird sofort für 30 Minuten freigeschaltet.“ |
+
+Optional legst du fest, **wer übergibt** (z. B. nur Papa), und gibst einen **Hinweis** mit, etwa „Liegt im Schrank im Flur“. Abholen, Bringen und Termine landen in der Übergabe-Liste der Eltern. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
 
 ### Bonus nach Bewertung
 Unter **Bonus je nach Bewertung** wählst du bei einer Aufgabe, wie sie beim Freigeben bewertet wird:
@@ -154,7 +166,7 @@ Unter **Bonus je nach Bewertung** wählst du bei einer Aufgabe, wie sie beim Fre
 Erledigt das Kind die Aufgabe, tippst du beim Freigeben die passende Stufe an. Punkte und Bonus werden gutgeschrieben und erscheinen im Verlauf. Im Startpaket liegen dafür zwei pausierte Vorlagen: „Arbeitsblatt / Test“ und „Zimmer besonders ordentlich“.
 
 ### Belohnungen mit Home Assistant verbinden
-Im Belohnungs-Editor unter **Mit Home Assistant verbinden**:
+Im Belohnungs-Editor bei der Übergabe **Automatisch über Home Assistant** wählen:
 
 | Art | Was passiert beim Einlösen | Beispiel |
 |---|---|---|
@@ -271,6 +283,14 @@ Everything (card, setup wizard, options, notifications, services) is available i
 License: MIT
 
 ## Changelog
+
+**1.3.0**
+- Pro Aufgabe festlegen, ob sie für die Serie zählt, für Kinder mit 🔥 und Serien-Balken sichtbar
+- Freigabe durch Eltern pro Aufgabe einfach an oder aus
+- Animierte Avatare für die Kinder
+- Namen für jedes Elternteil einzeln (z. B. Mama und Papa), schon bei der Einrichtung
+- Bei Belohnungen wählbar, wie sie übergeben werden, inklusive „wer übergibt“ und Hinweis, mit passender Nachricht beim Einlösen
+- GitHub-Prüfung läuft nur noch für den Hauptzweig, damit ein Aussetzer von GitHub beim Veröffentlichen keinen Fehler mehr anzeigt
 
 **1.2.0**
 - Bonus nicht mehr nur nach Schulnote: zusätzlich 1 bis 5 Sterne oder eigene Stufen mit eigenen Namen
