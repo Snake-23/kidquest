@@ -112,7 +112,7 @@ async def run_action(
         result = model.undo(data["instance_id"], by_parent=is_parent)
         clear_note = data["instance_id"]
     elif action == "approve":
-        result = model.approve(data["instance_id"])
+        result = model.approve(data["instance_id"], data.get("grade"))
         clear_note = data["instance_id"]
     elif action == "reject":
         result = model.reject(data["instance_id"])
@@ -121,10 +121,14 @@ async def run_action(
         result = model.approve_all(data.get("child_id"))
     elif action == "buy":
         result = model.buy(data["item_id"], data["child_id"])
+        await runtime.async_run_reward_action(result)
         notify_purchase = result
     elif action == "deliver":
         result = model.deliver(data["purchase_id"])
     elif action == "refund":
+        timers = [t["id"] for t in model.data["timers"] if t.get("purchase_id") == data["purchase_id"]]
+        for tid in timers:
+            await runtime.async_end_timer(tid, notify=False)
         result = model.refund(data["purchase_id"])
     elif action == "add_child":
         result = model.add_child(data.get("name", ""), data.get("avatar"), data.get("color"),
@@ -165,6 +169,8 @@ async def run_action(
         await async_sync_panel(runtime.hass)
     elif action == "set_pin":
         model.set_pin(data.get("pin"))
+    elif action == "end_timer":
+        await runtime.async_end_timer(data["timer_id"])
     elif action == "clear_history":
         model.clear_history()
     elif action == "new_day":

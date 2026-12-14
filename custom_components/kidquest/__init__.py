@@ -65,6 +65,10 @@ def _apply_wizard(runtime: KidQuestRuntime, data: dict[str, Any]) -> None:
             "day_start": data.get(CONF_DAY_START, "00:00"),
             "sidebar": data.get(CONF_SIDEBAR, True),
             "parents": data.get(CONF_PARENTS, []),
+            "notify_persistent": data.get("notify_persistent", True),
+            "notify_services": data.get("notify_services", []),
+            "notify_done": data.get("notify_done", True),
+            "notify_purchase": data.get("notify_purchase", True),
         }
     )
     if data.get(CONF_PIN):
@@ -107,6 +111,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await async_setup_frontend(hass)
     await async_sync_panel(hass)
+    runtime.schedule_all_timers()
+    entry.async_on_unload(runtime.cancel_all_timers)
 
     async def _tick(_now) -> None:
         model = runtime.model

@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Willkommen bei KidQuest 🛡️",
-        "description": "In vier kurzen Schritten ist alles startklar. Zuerst: Womit sammeln deine Kinder? Diese Belohnungs-Währung siehst du überall in der App. Du kannst sie später jederzeit ändern.",
+        "description": "In wenigen kurzen Schritten ist alles startklar. Zuerst: Womit sammeln deine Kinder? Diese Belohnungs-Währung siehst du überall in der App. Du kannst sie später jederzeit ändern.",
         "data": {
           "currency": "Währung",
           "custom_name": "Eigene Währung: Name",
@@ -54,6 +54,20 @@
       "finish": {
         "title": "Fertig! 🎉",
         "description": "Nach dem Absenden findest du **KidQuest in der Seitenleiste**. Melden sich Eltern an, sehen sie den Elternbereich. Ein verknüpftes Kind sieht nur seine eigene Ansicht.\n\nFür ein eigenes Dashboard (z. B. auf dem Kinder-Tablet) genügt diese eine Karte:\n\n```yaml\n{yaml}\n```\n\nDie Karte erkennt automatisch, wer davor sitzt. Eltern öffnen den Elternbereich jederzeit über das 🔒 oben rechts oder halten das Logo gedrückt."
+      },
+      "notify": {
+        "title": "Wie möchtet ihr benachrichtigt werden? 🔔",
+        "description": "Wenn ein Kind eine Aufgabe erledigt oder im Shop etwas einlöst, kann KidQuest euch Bescheid geben. Wählt einen oder mehrere Wege. Alles lässt sich später in den Optionen oder im Elternbereich ändern.{devices}",
+        "data": {
+          "notify_persistent": "In Home Assistant (Glocke unten in der Seitenleiste)",
+          "notify_services": "Push aufs Handy und weitere Dienste",
+          "notify_done": "Wenn eine Aufgabe auf Freigabe wartet",
+          "notify_purchase": "Wenn ein Kind eine Belohnung einlöst"
+        },
+        "data_description": {
+          "notify_persistent": "Funktioniert immer, ohne zusätzliche App.",
+          "notify_services": "📱 sind Handys mit der Home-Assistant-App: Dort gibt es direkt die Knöpfe „Freigeben“ und „Nochmal“. ✉️ sind andere Dienste wie Telegram, Alexa oder E-Mail."
+        }
       }
     },
     "error": {
@@ -93,12 +107,14 @@
           "show_leaderboard": "Rangliste der Geschwister anzeigen",
           "sounds": "Töne bei Erfolgen",
           "confetti": "Konfetti-Animation",
-          "sidebar": "KidQuest in der Seitenleiste anzeigen"
+          "sidebar": "KidQuest in der Seitenleiste anzeigen",
+          "parent_title": "So nennen euch die Kinder"
         },
         "data_description": {
           "carry_over": "Aus: Verpasste Aufgaben verfallen über Nacht (optional mit Punktabzug). An: Sie bleiben sichtbar und werden als überfällig markiert.",
           "streak_days": "Wer an so vielen Tagen in Folge alle Aufgaben schafft, bekommt den Bonus. 0 schaltet den Bonus aus.",
-          "show_leaderboard": "Bei Geschwistern mit großem Altersunterschied besser ausschalten."
+          "show_leaderboard": "Bei Geschwistern mit großem Altersunterschied besser ausschalten.",
+          "parent_title": "Z. B. „Mama oder Papa“, „Mama“ oder „Oma“. Erscheint in Sätzen wie „Hol dir deine Belohnung bei Mama oder Papa ab“. Leer = Mama oder Papa."
         }
       },
       "parents": {
@@ -112,11 +128,12 @@
       },
       "notify": {
         "title": "Benachrichtigungen",
-        "description": "Wähle die Handys der Eltern (Home-Assistant-App). Bei erledigten Aufgaben kannst du direkt aus der Benachrichtigung freigeben.",
+        "description": "Wähle, wie KidQuest euch Bescheid gibt. Auf Handys mit der Home-Assistant-App kannst du direkt aus der Nachricht freigeben.",
         "data": {
-          "notify_services": "Benachrichtigen über",
+          "notify_services": "Push aufs Handy und weitere Dienste",
           "notify_done": "Wenn eine Aufgabe auf Freigabe wartet",
-          "notify_purchase": "Wenn ein Kind im Shop etwas kauft"
+          "notify_purchase": "Wenn ein Kind im Shop etwas kauft",
+          "notify_persistent": "In Home Assistant (Glocke in der Seitenleiste)"
         }
       },
       "dashboard": {

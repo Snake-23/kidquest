@@ -135,3 +135,25 @@ def test_pin():
     assert check_pin("4321", m.settings["pin_hash"])
     assert not check_pin("4322", m.settings["pin_hash"])
     assert "pin_hash" not in m.snapshot()["settings"]
+
+
+def test_multiple_slots_and_migration():
+    m, clock = make()
+    m.add_child("Lio")
+    t = m.add_task({"title": "Zähne", "slots": ["evening", "morning"], "schedule": "daily"})
+    assert t["slots"] == ["morning", "evening"]
+    slots = sorted(i["slot"] for i in m.data["instances"] if i["task_id"] == t["id"])
+    assert slots == ["evening", "morning"]
+    m.update_task(t["id"], {"slots": ["morning"]})
+    assert [i["slot"] for i in m.data["instances"] if i["task_id"] == t["id"]] == ["morning"]
+    # old data without slots is migrated without creating duplicates
+    old = {"tasks": [{"id": "t1", "title": "Alt", "slot": "morning", "schedule": "daily", "active": True,
+                      "child_ids": [], "points": 1}],
+           "children": [{"id": "c1", "name": "Mia", "points": 0}],
+           "instances": [{"id": "i1", "task_id": "t1", "child_id": "c1", "period": "2026-12-14",
+                          "date": "2026-12-14", "valid_until": "2026-12-14", "status": "open"}],
+           "settings": {"last_rollover": "2026-12-14"}}
+    m2 = KidQuestModel(old, clock)
+    m2.ensure_instances()
+    assert len(m2.data["instances"]) == 1
+    assert m2.data["instances"][0]["period"] == "2026-12-14#morning"

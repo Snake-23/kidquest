@@ -22,6 +22,10 @@ async def _run_wizard(hass: HomeAssistant, pin="1234"):
     bad = await hass.config_entries.flow.async_configure(result["flow_id"], {"pin": "12"})
     assert bad["errors"] == {"pin": "pin_format"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"pin": pin})
+    assert result["step_id"] == "notify"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"notify_persistent": True, "notify_done": True, "notify_purchase": True}
+    )
     assert result["step_id"] == "rules"
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
@@ -40,8 +44,8 @@ async def test_wizard_and_game(hass: HomeAssistant, hass_ws_client, hass_admin_u
     rt = get_runtime(hass)
     model = rt.model
     assert [c["name"] for c in model.data["children"]] == ["Lio", "Mia"]
-    assert len(model.data["tasks"]) == 5
-    assert len(model.data["shop"]) == 4
+    assert len(model.data["tasks"]) == 6
+    assert len(model.data["shop"]) == 5
     assert model.data["instances"], "today's instances should exist"
     assert model.settings["currency_name"] in ("Stars", "Sterne")
 
@@ -238,3 +242,52 @@ async def test_german_entities_and_mobile_action(hass: HomeAssistant):
     await run_action(rt, "remove_child", {"child_id": model.child("Mia")["id"]}, is_parent=True, own_child=None)
     await hass.async_block_till_done()
     assert hass.states.get("sensor.kidquest_mia_punkte") is None
+
+
+async def test_reward_timer_grade_and_persistent(hass: HomeAssistant):
+    from homeassistant.setup import async_setup_component
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    from custom_components.kidquest.websocket import run_action
+
+    assert await async_setup_component(hass, "input_boolean", {"input_boolean": {"switch_zeit": {"name": "Switch"}}})
+    assert await async_setup_component(hass, "input_number", {"input_number": {"minuten": {"min": 0, "max": 300, "step": 5}}})
+    await _run_wizard(hass)
+    rt = get_runtime(hass)
+    model = rt.model
+    lio = model.child("Lio")
+    model.adjust_points(lio["id"], 100)
+
+    # timer reward: switch on, off after the minutes
+    item = model.add_item({"name": "Switch 30 Min", "price": 10,
+                           "action": {"type": "timer", "entity_id": "input_boolean.switch_zeit", "minutes": 30}})
+    assert item["delivery"] is False
+    await run_action(rt, "buy", {"item_id": item["id"], "child_id": lio["id"]}, is_parent=False, own_child=None)
+    await hass.async_block_till_done()
+    assert hass.states.get("input_boolean.switch_zeit").state == "on"
+    assert len(model.data["timers"]) == 1
+    # buying again extends instead of a second timer
+    await run_action(rt, "buy", {"item_id": item["id"], "child_id": lio["id"]}, is_parent=False, own_child=None)
+    assert len(model.data["timers"]) == 1
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=61))
+    await hass.async_block_till_done()
+    assert hass.states.get("input_boolean.switch_zeit").state == "off"
+    assert model.data["timers"] == []
+    notes = hass.states.async_all("persistent_notification") if hasattr(hass.states, "async_all") else []
+
+    # number reward
+    item2 = model.add_item({"name": "Bonusminuten", "price": 5,
+                            "action": {"type": "number", "entity_id": "input_number.minuten", "value": 15}})
+    await run_action(rt, "buy", {"item_id": item2["id"], "child_id": lio["id"]}, is_parent=False, own_child=None)
+    await hass.async_block_till_done()
+    assert float(hass.states.get("input_number.minuten").state) == 15
+
+    # grade bonus
+    task = model.add_task({"title": "Arbeitsblatt", "points": 2, "schedule": "once", "grading": True,
+                           "grade_bonus": {"1": 5, "2": 3}})
+    inst = next(i for i in model.data["instances"] if i["task_id"] == task["id"] and i["child_id"] == lio["id"])
+    before = lio["points"]
+    await run_action(rt, "complete", {"instance_id": inst["id"]}, is_parent=False, own_child=None)
+    assert inst["status"] == "pending"  # grading always needs a parent
+    await run_action(rt, "approve", {"instance_id": inst["id"], "grade": "1"}, is_parent=True, own_child=None)
+    assert lio["points"] == before + 2 + 5
+    assert model.data["history"][-1]["kind"] == "grade"

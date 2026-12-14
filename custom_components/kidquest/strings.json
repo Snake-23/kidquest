@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Welcome to KidQuest 🛡️",
-        "description": "Four short steps and you're ready. First: what do your kids collect? You'll see this reward currency everywhere and can change it later.",
+        "description": "A few short steps and you're ready. First: what do your kids collect? You'll see this reward currency everywhere and can change it later.",
         "data": {
           "currency": "Currency",
           "custom_name": "Custom currency: name",
@@ -54,6 +54,20 @@
       "finish": {
         "title": "All set! 🎉",
         "description": "After submitting you'll find **KidQuest in the sidebar**. Parents see the parent area, a linked child only sees their own view.\n\nFor your own dashboard (e.g. the kids' tablet) this single card is all you need:\n\n```yaml\n{yaml}\n```\n\nThe card detects who is using it. Parents can open the parent area any time with the 🔒 in the top corner or by long-pressing the logo."
+      },
+      "notify": {
+        "title": "How do you want to be notified? 🔔",
+        "description": "When a child finishes a quest or redeems a reward, KidQuest can let you know. Pick one or more ways. You can change this later in the options or the parent area.{devices}",
+        "data": {
+          "notify_persistent": "In Home Assistant (bell in the sidebar)",
+          "notify_services": "Push to phones and other services",
+          "notify_done": "When a quest waits for approval",
+          "notify_purchase": "When a child redeems a reward"
+        },
+        "data_description": {
+          "notify_persistent": "Always works, no extra app needed.",
+          "notify_services": "📱 are phones with the Home Assistant app, with “Approve” and “Redo” buttons right in the notification. ✉️ are other services such as Telegram, Alexa or e-mail."
+        }
       }
     },
     "error": {
@@ -93,12 +107,14 @@
           "show_leaderboard": "Show the sibling leaderboard",
           "sounds": "Sounds on success",
           "confetti": "Confetti animation",
-          "sidebar": "Show KidQuest in the sidebar"
+          "sidebar": "Show KidQuest in the sidebar",
+          "parent_title": "What the kids call you"
         },
         "data_description": {
           "carry_over": "Off: missed tasks expire overnight (optionally with a penalty). On: they stay visible and are marked overdue.",
           "streak_days": "Finishing all tasks on this many days in a row earns the bonus. 0 turns it off.",
-          "show_leaderboard": "Consider turning this off for siblings with a big age gap."
+          "show_leaderboard": "Consider turning this off for siblings with a big age gap.",
+          "parent_title": "E.g. “mum or dad”, “mum” or “grandma”. Used in sentences like “Pick up your reward from mum or dad”. Empty = mum or dad."
         }
       },
       "parents": {
@@ -112,11 +128,12 @@
       },
       "notify": {
         "title": "Notifications",
-        "description": "Pick the parents' phones (Home Assistant app). Waiting tasks can be approved right from the notification.",
+        "description": "Choose how KidQuest lets you know. On phones with the Home Assistant app you can approve right from the notification.",
         "data": {
-          "notify_services": "Notify via",
+          "notify_services": "Push to phones and other services",
           "notify_done": "When a task waits for approval",
-          "notify_purchase": "When a child buys something in the shop"
+          "notify_purchase": "When a child buys something in the shop",
+          "notify_persistent": "In Home Assistant (bell in the sidebar)"
         }
       },
       "dashboard": {

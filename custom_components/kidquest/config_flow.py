@@ -64,6 +64,19 @@ async def _user_options(hass) -> list[SelectOptionDict]:
     return [SelectOptionDict(value=u.id, label=u.name or u.id) for u in users]
 
 
+def _notify_options(hass) -> list[SelectOptionDict]:
+    """Phones first, then every other notify service (Telegram, Alexa, e-mail …)."""
+    names = [n for n in hass.services.async_services().get("notify", {})
+             if n not in ("notify", "send_message", "persistent_notification")]
+    names.sort(key=lambda n: (not n.startswith("mobile_app_"), n))
+    out = []
+    for name in names:
+        label = name.removeprefix("mobile_app_").replace("_", " ")
+        icon = "📱" if name.startswith("mobile_app_") else "✉️"
+        out.append(SelectOptionDict(value=f"notify.{name}", label=f"{icon}  {label}"))
+    return out
+
+
 class KidQuestConfigFlow(ConfigFlow, domain=DOMAIN):
     """Four short steps: currency, children, parents, rules."""
 
@@ -135,7 +148,7 @@ class KidQuestConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 self._data[CONF_PARENTS] = user_input.get(CONF_PARENTS, [])
                 self._data[CONF_PIN] = pin
-                return await self.async_step_rules()
+                return await self.async_step_notify()
         users = await _user_options(self.hass)
         schema: dict[Any, Any] = {}
         if users:
@@ -144,6 +157,29 @@ class KidQuestConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         schema[vol.Optional(CONF_PIN)] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
         return self.async_show_form(step_id="parents", data_schema=vol.Schema(schema), errors=errors)
+
+    async def async_step_notify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """How parents want to hear about finished quests and purchases."""
+        if user_input is not None:
+            self._data.update(user_input)
+            return await self.async_step_rules()
+        options = _notify_options(self.hass)
+        schema: dict[Any, Any] = {
+            vol.Required("notify_persistent", default=True): BooleanSelector(),
+        }
+        if options:
+            schema[vol.Optional("notify_services", default=[])] = SelectSelector(
+                SelectSelectorConfig(options=options, multiple=True, mode=SelectSelectorMode.LIST)
+            )
+        schema[vol.Required("notify_done", default=True)] = BooleanSelector()
+        schema[vol.Required("notify_purchase", default=True)] = BooleanSelector()
+        return self.async_show_form(
+            step_id="notify", data_schema=vol.Schema(schema),
+            description_placeholders={"devices": "" if options else (
+                "\n\n⚠️ Noch kein Handy mit der Home-Assistant-App gefunden. Das kannst du später ergänzen."
+                if _lang(self.hass) == "de" else
+                "\n\n⚠️ No phone with the Home Assistant app found yet. You can add one later.")},
+        )
 
     async def async_step_rules(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -195,6 +231,7 @@ class KidQuestOptionsFlow(OptionsFlow):
         schema = vol.Schema({
             vol.Required("currency_name", default=settings["currency_name"]): TextSelector(),
             vol.Required("currency_icon", default=settings["currency_icon"]): TextSelector(),
+            vol.Optional("parent_title", default=settings.get("parent_title") or ""): TextSelector(),
             vol.Required("approval_required", default=settings["approval_required"]): BooleanSelector(),
             vol.Required("kid_undo", default=settings["kid_undo"]): BooleanSelector(),
             vol.Required("shop_lock", default=settings["shop_lock"]): BooleanSelector(),
@@ -243,16 +280,15 @@ class KidQuestOptionsFlow(OptionsFlow):
         settings = self._runtime().model.settings
         if user_input is not None:
             return await self._save(user_input)
-        services = sorted(
-            f"notify.{name}" for name in self.hass.services.async_services().get("notify", {})
-            if name not in ("notify", "send_message", "persistent_notification")
-        )
-        options = [SelectOptionDict(value=s, label=s.removeprefix("notify.")) for s in services]
+        options = _notify_options(self.hass)
+        services = {o["value"] for o in options}
         current = [s for s in settings.get("notify_services", []) if s in services]
         schema: dict[Any, Any] = {}
-        schema[vol.Optional("notify_services", default=current)] = SelectSelector(
-            SelectSelectorConfig(options=options, multiple=True, mode=SelectSelectorMode.LIST)
-        )
+        schema[vol.Required("notify_persistent", default=settings.get("notify_persistent", True))] = BooleanSelector()
+        if options:
+            schema[vol.Optional("notify_services", default=current)] = SelectSelector(
+                SelectSelectorConfig(options=options, multiple=True, mode=SelectSelectorMode.LIST)
+            )
         schema[vol.Required("notify_done", default=settings["notify_done"])] = BooleanSelector()
         schema[vol.Required("notify_purchase", default=settings["notify_purchase"])] = BooleanSelector()
         return self.async_show_form(step_id="notify", data_schema=vol.Schema(schema))

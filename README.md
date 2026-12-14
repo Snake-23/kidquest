@@ -16,16 +16,25 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 - **Eine Karte für alles.** Die Karte erkennt, wer davor sitzt: Eltern sehen die Familienübersicht mit Elternbereich, ein Kind mit eigenem Benutzer sieht nur seine eigenen Aufgaben.
 - **Sofort in der Seitenleiste.** Nach der Einrichtung steht KidQuest ohne eine einzige Zeile YAML in der Seitenleiste.
 - **Elternbereich in einer Sekunde.** Über das 🔒 oben rechts oder durch langes Drücken auf Logo bzw. Avatar. Auf dem Kinder-Tablet schützt ein Eltern-PIN, die Prüfung passiert auf dem Server.
-- **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, nach Tageszeit sortiert, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben.
+- **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben. Eine Aufgabe kann **mehreren Tageszeiten** gehören, z. B. Zähne putzen morgens und abends.
+- **Notenbonus 📝:** Für Arbeitsblätter oder Tests wählst du beim Freigeben die Note und KidQuest gibt automatisch Extrapunkte, z. B. +5 für eine 1.
+- **Über 300 Symbole mit Suche:** Einfach „Hund“, „Zähne“ oder „Fußball“ eintippen. Eigene Emojis und Home-Assistant-Symbole (`mdi:…`) gehen auch.
 - **Serien-Bonus 🔥** für mehrere Tage am Stück, Wochen-Rangliste für Geschwister, Konfetti und Töne beim Abhaken.
 - **Schöner Shop** mit eigenen Fotos. Bilder werden vor dem Hochladen verkleinert und **nie abgeschnitten**: Das ganze Bild ist zu sehen, der Rand wird mit einer unscharfen Version des Bildes gefüllt. Bestand, Sichtbarkeit pro Kind und Übergabe-Liste inklusive.
-- **Push-Benachrichtigungen** mit Freigeben-Knopf direkt aufs Handy.
+- **Belohnungen mit Geräten verbinden 🎮:** Bildschirmzeit für die Switch schaltet z. B. eine Steckdose für 30 Minuten ein und danach automatisch wieder aus. Alternativ wird ein Zahlenwert erhöht oder ein Skript gestartet.
+- **Animierte Belohnungen:** schweben, wackeln, pulsieren oder funkeln lassen. Animierte GIFs bleiben animiert.
+- **Benachrichtigungen nach Wahl:** in Home Assistant (Glocke), als Push mit Freigeben-Knopf aufs Handy oder über andere Dienste wie Telegram.
+- **Für Handy und Tablet gemacht:** große Tippflächen, Fenster als Bottom-Sheet auf dem Handy, kein Zoomen beim Tippen. Mit nur einem Kind startet die Karte direkt in dessen Ansicht.
 - **Dashboard-Code auf Knopfdruck** im Elternbereich, auch als komplettes Dashboard mit eigener Ansicht pro Kind.
 - **Sensoren und Aktionen** für eigene Automationen, z. B. ein NFC-Tag am Zahnputzbecher.
 
 | Shop | Elternbereich | Belohnung bearbeiten |
 |---|---|---|
 | ![Shop](docs/kid-shop.png) | ![Eltern](docs/parent-overview.png) | ![Editor](docs/reward-editor.png) |
+
+| Handy | Notenbonus |
+|---|---|
+| ![Handy](docs/mobile.png) | ![Note](docs/grade.png) |
 
 ---
 
@@ -49,13 +58,14 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 
 ---
 
-## Einrichtung (4 kurze Schritte)
+## Einrichtung (in wenigen Schritten)
 
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen** (unten rechts) → nach **KidQuest** suchen.
 2. **Währung wählen:** Sterne, Münzen, Diamanten … oder etwas Eigenes.
-3. **Kinder eintragen:** ein Vorname pro Feld. Avatar und Farbe kannst du später in der Karte ändern.
+3. **Kinder eintragen:** z. B. `Lio, Mia`. Avatar und Farbe kannst du später in der Karte ändern.
 4. **Eltern & PIN:** Admins sind automatisch Eltern. Wähle hier weitere Eltern (z. B. deine Partnerin) und vergib einen **Eltern-PIN** (4 bis 8 Ziffern). Der PIN wird für das gemeinsame Kinder-Tablet gebraucht.
-5. **Spielregeln:** Lass „Beispiel-Aufgaben und Belohnungen anlegen“ an, dann ist sofort alles mit Leben gefüllt.
+5. **Benachrichtigungen:** in Home Assistant (Glocke), aufs Handy und/oder über weitere Dienste.
+6. **Spielregeln:** Lass „Beispiel-Aufgaben und Belohnungen anlegen“ an, dann ist sofort alles mit Leben gefüllt.
 
 Fertig. In der Seitenleiste erscheint **KidQuest** 🛡️.
 
@@ -127,18 +137,34 @@ Die meisten Einstellungen findest du bequem im **Elternbereich → Einstellungen
 | Benachrichtigungen | Handys der Eltern, die bei wartenden Aufgaben und Käufen benachrichtigt werden. |
 
 ### Aufgaben-Optionen
-Symbol, Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), Tageszeit (morgens, mittags, abends), **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Freigabe** (Standard, immer, nie), **Abzug, wenn verpasst** und **Aktiv**.
+Symbol (mit Suche), Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), **eine oder mehrere Tageszeiten** (morgens, mittags, abends), **Bonus je nach Note**, **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Freigabe** (Standard, immer, nie), **Abzug, wenn verpasst** und **Aktiv**.
 
 ### Belohnungen und Bilder
-Name, Beschreibung, Preis, Emoji oder **eigenes Foto**, Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **muss übergeben werden** (landet dann in der Übergabe-Liste der Eltern) und aktiv. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
+Name, Beschreibung, Preis, Emoji oder **eigenes Foto** (auch animierte GIFs), **Animation**, Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **muss übergeben werden** (landet dann in der Übergabe-Liste der Eltern) und aktiv. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
+
+### Notenbonus
+Schalte bei einer Aufgabe **Bonus je nach Note** ein und trage ein, wie viele Extrapunkte es für Note 1 bis 6 gibt. Erledigt das Kind die Aufgabe, tippst du beim Freigeben die Note an. Die Punkte und der Bonus werden gutgeschrieben und erscheinen im Verlauf. Im Startpaket liegt dafür die (pausierte) Vorlage „Arbeitsblatt / Test“.
+
+### Belohnungen mit Home Assistant verbinden
+Im Belohnungs-Editor unter **Mit Home Assistant verbinden**:
+
+| Art | Was passiert beim Einlösen | Beispiel |
+|---|---|---|
+| Gerät für eine Zeit freigeben | Gerät an, nach X Minuten automatisch aus (auch nach einem Neustart). Mehrfach einlösen verlängert die Zeit. | smarte Steckdose der Switch, `input_boolean.bildschirmzeit` |
+| Wert erhöhen | Eine `number`- oder `input_number`-Entität wird um X erhöht. | Spielzeit einer Jugendschutz-Integration |
+| Skript starten | Skript, Automation oder Szene läuft mit den Variablen `child`, `reward`, `price`, `minutes`. | Lieblingsplaylist starten |
+
+Laufende Zeiten sehen Kind und Eltern mit Countdown. Im Elternbereich kannst du sie vorzeitig beenden. Zusätzlich löst jeder Kauf das Ereignis `kidquest_purchase` aus.
 
 ---
 
-## Benachrichtigungen aufs Handy
+## Benachrichtigungen
 
-1. Die **Home Assistant Companion App** muss auf dem Handy eingerichtet sein.
-2. **Elternbereich → Einstellungen → Benachrichtigungen** und dein Handy antippen.
-3. Wenn ein Kind eine Aufgabe erledigt, kommt eine Nachricht mit den Knöpfen **✅ Freigeben** und **↩️ Nochmal**.
+Unter **Elternbereich → Einstellungen → Benachrichtigungen** (oder Integration → Konfigurieren) wählst du die Wege:
+
+- **In Home Assistant:** erscheint unter der Glocke in der Seitenleiste, ganz ohne App.
+- **Handy (📱):** mit der Home Assistant Companion App. Bei erledigten Aufgaben gibt es die Knöpfe **✅ Freigeben** und **↩️ Nochmal**.
+- **Weitere Dienste (✉️):** jeder `notify`-Dienst, z. B. Telegram, Alexa oder E-Mail.
 
 ---
 
@@ -228,10 +254,23 @@ Inspiriert von [Chores4Kids](https://github.com/qlerup/chores4kids), komplett ne
 **KidQuest** turns chores into quests: kids tick off tasks, collect stars and spend them in a reward shop, parents approve with one tap.
 
 **Install with HACS:** HACS → ⋮ → *Custom repositories* → `https://github.com/Snake-23/kidquest`, type *Integration* → download **KidQuest** → restart Home Assistant.
-**Set up:** Settings → Devices & services → Add integration → **KidQuest**. Four short steps: currency, children, parents & PIN, house rules (keep “Create example tasks and rewards” on).
+**Set up:** Settings → Devices & services → Add integration → **KidQuest**. A few short steps: currency, children, parents & PIN, notifications, house rules (keep “Create example tasks and rewards” on).
 
 Afterwards **KidQuest appears in the sidebar**. For a dashboard, the single card `type: custom:kidquest-card` is enough. It detects parents and kids automatically. Parents open the parent area via the 🔒 or a long press on the logo; on a shared kids' tablet the parent PIN is checked server side. Link a child to its own Home Assistant user (Parent area → Kids) and that user only ever sees their own view. The *Dashboard* tab in the parent area generates ready-to-paste YAML, including a complete multi-view dashboard.
 
 Everything (card, setup wizard, options, notifications, services) is available in English and German and follows your Home Assistant language, or set `language: en` on the card.
 
 License: MIT
+
+## Changelog
+
+**1.1.0**
+- Eine Aufgabe kann mehreren Tageszeiten gehören (z. B. Zähne putzen morgens und abends)
+- Notenbonus beim Freigeben (Arbeitsblätter, Tests)
+- Über 300 Symbole mit Suche, eigene Emojis und `mdi:`-Symbole
+- Belohnungen mit Geräten verbinden: Zeit-Freigabe mit automatischem Ausschalten, Wert erhöhen, Skript starten
+- Animierte Belohnungen und animierte GIFs
+- Benachrichtigungsweg schon bei der Einrichtung wählbar, auch in Home Assistant selbst
+- Mit nur einem Kind startet die Karte direkt in dessen Ansicht, „Alle“ entfällt
+- Bessere Bedienung auf Handy und Tablet (Bottom-Sheets, größere Tippflächen, kein Zoomen beim Tippen)
+- Korrekte, natürlichere Texte beim Einlösen („Hol dir deine Belohnung bei Mama oder Papa ab“), Anrede der Eltern einstellbar

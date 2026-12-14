@@ -24,6 +24,10 @@ from .const import (
 
 SCHEDULES = ("once", "daily", "weekdays", "weekly", "monthly")
 SLOTS = ("any", "morning", "noon", "evening")
+GRADES = ("1", "2", "3", "4", "5", "6")
+DEFAULT_GRADE_BONUS = {"1": 5, "2": 3, "3": 1}
+REWARD_ACTIONS = ("none", "timer", "number", "script")
+ANIMATIONS = ("none", "float", "wiggle", "pulse", "spin", "sparkle")
 APPROVAL = ("inherit", "yes", "no")
 
 
@@ -93,6 +97,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "sounds": True,
     "confetti": True,
     "notify_services": [],
+    "notify_persistent": True,
+    "parent_title": "",
     "notify_done": True,
     "notify_purchase": True,
     "sidebar": True,
@@ -111,6 +117,7 @@ def empty_data() -> dict[str, Any]:
         "shop": [],
         "purchases": [],
         "history": [],
+        "timers": [],
     }
 
 
@@ -126,6 +133,28 @@ class KidQuestModel:
                     self.data["settings"].update(value or {})
                 else:
                     self.data[key] = value or []
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Bring data from older versions up to date."""
+        tasks = {}
+        for task in self.data["tasks"]:
+            if "slots" not in task:
+                task["slots"] = [task.get("slot") or "any"]
+            task.setdefault("grading", False)
+            task.setdefault("grade_bonus", {})
+            tasks[task["id"]] = task
+        for inst in self.data["instances"]:
+            if "slot" in inst:
+                continue
+            task = tasks.get(inst["task_id"], {})
+            slot = (task.get("slots") or ["any"])[0]
+            inst["slot"] = slot
+            if task.get("schedule") in ("daily", "weekdays") and slot != "any" and "#" not in inst["period"]:
+                inst["period"] = f"{inst['period']}#{slot}"
+        for item in self.data["shop"]:
+            item.setdefault("action", {"type": "none"})
+            item.setdefault("animation", "none")
 
     # ------------------------------------------------------------------ time
     @property
@@ -303,8 +332,20 @@ class KidQuestModel:
             task["days"] = days or [0, 1, 2, 3, 4]
         if "day_of_month" in raw or base is None:
             task["day_of_month"] = _int(raw.get("day_of_month", 1), 1, 1, 31)
-        if "slot" in raw or base is None:
-            task["slot"] = raw.get("slot") if raw.get("slot") in SLOTS else "any"
+        if "slots" in raw or "slot" in raw or base is None:
+            wanted = raw.get("slots")
+            if not isinstance(wanted, list):
+                wanted = [raw.get("slot") or "any"]
+            slots = [s for s in SLOTS if s in wanted and s != "any"]
+            task["slots"] = slots or ["any"]
+            task["slot"] = task["slots"][0]
+        if "grading" in raw or base is None:
+            task["grading"] = bool(raw.get("grading", False))
+        if "grade_bonus" in raw or base is None:
+            bonus = raw.get("grade_bonus")
+            if not isinstance(bonus, dict):
+                bonus = dict(DEFAULT_GRADE_BONUS)
+            task["grade_bonus"] = {g: _int(bonus.get(g, bonus.get(int(g), 0)), 0, 0, 10000) for g in GRADES}
         if "due_time" in raw or base is None:
             task["due_time"] = _time_or_none(raw.get("due_time"))
         if "approval" in raw or base is None:
@@ -340,6 +381,9 @@ class KidQuestModel:
         for inst in self.data["instances"]:
             if inst["task_id"] == task["id"] and inst["status"] == "open":
                 if inst["child_id"] in removed or not task["active"]:
+                    continue
+                if (task["schedule"] in ("daily", "weekdays")
+                        and inst.get("slot", "any") not in task["slots"]):
                     continue
                 inst["points"] = task["points"]
                 inst["due_time"] = task["due_time"]
@@ -393,8 +437,9 @@ class KidQuestModel:
         return ids
 
     def _new_instance(self, task: dict[str, Any], child_id: str, period: str,
-                      start: date | None, until: date | None) -> dict[str, Any]:
+                      start: date | None, until: date | None, slot: str = "any") -> dict[str, Any]:
         inst = {
+            "slot": slot,
             "id": _id(),
             "task_id": task["id"],
             "child_id": child_id,
@@ -425,18 +470,25 @@ class KidQuestModel:
             period = self._period(task, today)
             if period is None:
                 continue
-            key_p, start, until = period
-            for cid in self._targets(task):
-                if task.get("schedule") == "once" and cid in task.get("once_done", []):
-                    continue
-                if existing.get((task["id"], cid, key_p), 0) > 0:
-                    continue
-                self._new_instance(task, cid, key_p, start if key_p != "once" else today, until)
-                existing[(task["id"], cid, key_p)] = 1
-                added += 1
+            base_key, start, until = period
+            slots = task.get("slots") or ["any"]
+            if task.get("schedule") not in ("daily", "weekdays"):
+                slots = ["any"]
+            for slot in slots:
+                key_p = base_key if slot == "any" else f"{base_key}#{slot}"
+                for cid in self._targets(task):
+                    if task.get("schedule") == "once" and cid in task.get("once_done", []):
+                        continue
+                    if existing.get((task["id"], cid, key_p), 0) > 0:
+                        continue
+                    self._new_instance(task, cid, key_p, start if key_p != "once" else today, until, slot)
+                    existing[(task["id"], cid, key_p)] = 1
+                    added += 1
         return added
 
     def needs_approval(self, task: dict[str, Any] | None) -> bool:
+        if (task or {}).get("grading"):
+            return True  # a parent has to enter the grade
         mode = (task or {}).get("approval", "inherit")
         if mode == "yes":
             return True
@@ -466,7 +518,7 @@ class KidQuestModel:
             if len(same) < task["per_day"]:
                 until = date.fromisoformat(inst["valid_until"]) if inst.get("valid_until") else None
                 self._new_instance(task, child["id"], inst["period"],
-                                   date.fromisoformat(inst["date"]), until)
+                                   date.fromisoformat(inst["date"]), until, inst.get("slot", "any"))
         return inst
 
     def _finish(self, inst: dict[str, Any], task: dict[str, Any] | None,
@@ -484,12 +536,21 @@ class KidQuestModel:
             if set(self._targets(task)) <= done:
                 task["active"] = False
 
-    def approve(self, inst_id: str) -> dict[str, Any]:
+    def approve(self, inst_id: str, grade: str | int | None = None) -> dict[str, Any]:
         inst = self.instance(inst_id)
         if inst["status"] != "pending":
             raise KidQuestError("not_pending")
         task = next((t for t in self.data["tasks"] if t["id"] == inst["task_id"]), None)
-        self._finish(inst, task, self.child(inst["child_id"]), approved_by_parent=True)
+        child = self.child(inst["child_id"])
+        self._finish(inst, task, child, approved_by_parent=True)
+        grade_s = str(grade) if grade not in (None, "") else None
+        if grade_s and task and task.get("grading") and grade_s in GRADES:
+            inst["grade"] = grade_s
+            bonus = int((task.get("grade_bonus") or {}).get(grade_s, 0))
+            inst["bonus"] = bonus
+            if bonus:
+                self._award(child, bonus)
+            self.log("grade", child["id"], task["title"], bonus, grade=grade_s)
         return inst
 
     def approve_all(self, child_id: str | None = None) -> int:
@@ -634,6 +695,22 @@ class KidQuestModel:
             item["active"] = bool(raw.get("active", True))
         if "color" in raw or base is None:
             item["color"] = _clean_str(raw.get("color"), 9) or None
+        if "animation" in raw or base is None:
+            item["animation"] = raw.get("animation") if raw.get("animation") in ANIMATIONS else "none"
+        if "action" in raw or base is None:
+            act = raw.get("action") if isinstance(raw.get("action"), dict) else {}
+            typ = act.get("type") if act.get("type") in REWARD_ACTIONS else "none"
+            entity = _clean_str(act.get("entity_id"), 120)
+            if typ != "none" and "." not in entity:
+                typ = "none"
+            item["action"] = {
+                "type": typ,
+                "entity_id": entity if typ != "none" else "",
+                "minutes": _int(act.get("minutes", 30), 30, 1, 1440),
+                "value": _int(act.get("value", 30), 30, -100000, 100000),
+            }
+            if typ == "timer":
+                item["delivery"] = False  # Home Assistant hands it over
         return item
 
     def add_item(self, raw: dict[str, Any]) -> dict[str, Any]:
@@ -695,6 +772,7 @@ class KidQuestModel:
             "delivery": bool(item.get("delivery")),
             "delivered_at": None if item.get("delivery") else self._ts(),
             "refunded": False,
+            "action": dict(item.get("action") or {"type": "none"}),
         }
         self.data["purchases"].append(purchase)
         self.log("purchase", child["id"], item["name"], -int(item["price"]))
@@ -712,6 +790,7 @@ class KidQuestModel:
         if pur.get("refunded"):
             raise KidQuestError("already_refunded")
         pur["refunded"] = True
+        self.data["timers"] = [t for t in self.data["timers"] if t.get("purchase_id") != pur["id"]]
         pur["delivered_at"] = pur.get("delivered_at") or self._ts()
         child = next((c for c in self.data["children"] if c["id"] == pur["child_id"]), None)
         if child:
@@ -721,6 +800,34 @@ class KidQuestModel:
                 item["stock"] += 1
         self.log("refund", pur["child_id"], pur["name"], int(pur["price"]))
         return pur
+
+    # -------------------------------------------------------------- timers
+    def add_timer(self, purchase: dict[str, Any], entity_id: str, minutes: int, now: datetime) -> dict[str, Any]:
+        """Start or extend a reward timer. Buying twice adds the minutes up."""
+        for timer in self.data["timers"]:
+            if timer["entity_id"] == entity_id and timer["child_id"] == purchase["child_id"]:
+                ends = max(datetime.fromisoformat(timer["ends"]), now) + timedelta(minutes=minutes)
+                timer["ends"] = ends.isoformat(timespec="seconds")
+                timer["purchase_id"] = purchase["id"]
+                return timer
+        timer = {
+            "id": _id(),
+            "purchase_id": purchase["id"],
+            "child_id": purchase["child_id"],
+            "entity_id": entity_id,
+            "name": purchase["name"],
+            "icon": purchase.get("icon"),
+            "ends": (now + timedelta(minutes=minutes)).isoformat(timespec="seconds"),
+        }
+        self.data["timers"].append(timer)
+        return timer
+
+    def remove_timer(self, timer_id: str) -> dict[str, Any] | None:
+        for timer in self.data["timers"]:
+            if timer["id"] == timer_id:
+                self.data["timers"].remove(timer)
+                return timer
+        return None
 
     def clear_history(self) -> None:
         self.data["history"] = []
@@ -744,6 +851,8 @@ class KidQuestModel:
         "notify_done": bool,
         "notify_purchase": bool,
         "notify_services": lambda v: [str(x) for x in (v or []) if str(x).startswith("notify.")][:10],
+        "notify_persistent": bool,
+        "parent_title": lambda v: _clean_str(v, 40),
         "sidebar": bool,
         "parents": lambda v: [str(x) for x in (v or [])][:20],
     }
@@ -788,6 +897,7 @@ class KidQuestModel:
             "shop": self.data["shop"],
             "purchases": self.data["purchases"][-120:],
             "history": self.data["history"][-200:],
+            "timers": self.data["timers"],
         }
 
     def child_stats(self, child_id: str) -> dict[str, Any]:
@@ -807,16 +917,19 @@ class KidQuestModel:
 STARTER = {
     "de": {
         "tasks": [
-            {"title": "Zähne putzen", "icon": "🪥", "points": 1, "slot": "morning", "schedule": "daily"},
+            {"title": "Zähne putzen", "icon": "🪥", "points": 1, "slots": ["morning", "evening"], "schedule": "daily"},
             {"title": "Bett machen", "icon": "🛏️", "points": 1, "slot": "morning", "schedule": "daily"},
-            {"title": "Hausaufgaben", "icon": "📚", "points": 3, "slot": "noon", "schedule": "weekdays",
+            {"title": "Hausaufgaben", "icon": "📚", "points": 3, "slot": "noon", "schedule": "weekdays", "grading": False,
              "days": [0, 1, 2, 3, 4]},
             {"title": "Tisch decken", "icon": "🍽️", "points": 2, "slot": "evening", "schedule": "daily",
              "required": False},
             {"title": "Zimmer aufräumen", "icon": "🧸", "points": 5, "slot": "any", "schedule": "weekly"},
+            {"title": "Arbeitsblatt / Test", "icon": "📝", "points": 2, "schedule": "once", "grading": True,
+             "required": False, "active": False},
         ],
         "shop": [
             {"name": "30 Minuten Tablet", "icon": "📱", "price": 10, "delivery": False},
+            {"name": "Überraschung", "icon": "🎁", "price": 25, "animation": "wiggle"},
             {"name": "Eis essen", "icon": "🍦", "price": 15},
             {"name": "Film aussuchen", "icon": "🍿", "price": 25},
             {"name": "Ausflug nach Wahl", "icon": "🎢", "price": 80},
@@ -824,16 +937,19 @@ STARTER = {
     },
     "en": {
         "tasks": [
-            {"title": "Brush teeth", "icon": "🪥", "points": 1, "slot": "morning", "schedule": "daily"},
+            {"title": "Brush teeth", "icon": "🪥", "points": 1, "slots": ["morning", "evening"], "schedule": "daily"},
             {"title": "Make the bed", "icon": "🛏️", "points": 1, "slot": "morning", "schedule": "daily"},
             {"title": "Homework", "icon": "📚", "points": 3, "slot": "noon", "schedule": "weekdays",
              "days": [0, 1, 2, 3, 4]},
             {"title": "Set the table", "icon": "🍽️", "points": 2, "slot": "evening", "schedule": "daily",
              "required": False},
             {"title": "Tidy your room", "icon": "🧸", "points": 5, "slot": "any", "schedule": "weekly"},
+            {"title": "Worksheet / test", "icon": "📝", "points": 2, "schedule": "once", "grading": True,
+             "required": False, "active": False},
         ],
         "shop": [
             {"name": "30 minutes tablet", "icon": "📱", "price": 10, "delivery": False},
+            {"name": "Surprise", "icon": "🎁", "price": 25, "animation": "wiggle"},
             {"name": "Ice cream", "icon": "🍦", "price": 15},
             {"name": "Pick the movie", "icon": "🍿", "price": 25},
             {"name": "Day trip of your choice", "icon": "🎢", "price": 80},

@@ -45,6 +45,7 @@ class KidQuestCard extends HTMLElement {
   disconnectedCallback() {
     if (this._unsub) { this._unsub.then((u) => u && u()).catch(() => {}); this._unsub = null; }
     clearTimeout(this._idleTimer);
+    if (this._tick) { clearInterval(this._tick); this._tick = null; }
     if (this._portal) this._portal.remove();
   }
 
@@ -98,8 +99,16 @@ class KidQuestCard extends HTMLElement {
   _icon(name, cls = "ico") { return `<span class="${cls}">${KQ_ICON[name] || ""}</span>`; }
   _emojiOrImg(v) {
     if (v && /^(\/|https?:)/.test(v)) return `<img src="${kqEsc(v)}" alt="" data-fb="🖼️">`;
+    if (v && /^mdi:[a-z0-9-]+$/.test(v)) return `<ha-icon icon="${kqEsc(v)}"></ha-icon>`;
     return kqEsc(v || "✅");
   }
+  _iconInline(v) {
+    if (!v || /^(\/|https?:)/.test(v)) return "";
+    return this._emojiOrImg(v) + " ";
+  }
+  _gradeLabel(g) { return this._lang === "de" ? String(g) : ("ABCDEF"[Number(g) - 1] || g); }
+  _parents() { return this._s.parent_title || this.t("parents_default"); }
+  _plural(key, n) { return this.t(n === 1 ? key + "_one" : key, { n }); }
   _isParent() { return !!(this._data?.me?.is_parent || this._token); }
 
   /* ------------------------------------------------------------ build */
@@ -153,6 +162,7 @@ class KidQuestCard extends HTMLElement {
       const kid = this._kid(me.child_id);
       if (kid) return { view: "kid", kid, back: false };
     }
+    if (d.children.length === 1) return { view: "kid", kid: d.children[0], back: false };
     if (this._kidId && this._kid(this._kidId)) return { view: "kid", kid: this._kid(this._kidId), back: true };
     return { view: "family" };
   }
@@ -188,6 +198,9 @@ class KidQuestCard extends HTMLElement {
     else if (r.view === "gate") html = this._renderGate();
     else html = this._renderNoKids();
     this._main.innerHTML = `<div class="${anim ? "anim" : ""}">${html}</div>`;
+    const needTick = (this._data.timers || []).length > 0;
+    if (needTick && !this._tick) this._tick = setInterval(() => { if (!this._modal || this._modal.kind === "cele") this._render(); }, 30000);
+    else if (!needTick && this._tick) { clearInterval(this._tick); this._tick = null; }
     this._wireImages(this._main);
     if (r.view === "kid") {
       const prev = this._prevPoints[r.kid.id];
@@ -236,7 +249,7 @@ class KidQuestCard extends HTMLElement {
     if (task.schedule === "weekly") return "week";
     if (task.schedule === "monthly") return "month";
     if (task.schedule === "once") return "once";
-    return task.slot || "any";
+    return inst.slot || (task.slots && task.slots[0]) || task.slot || "any";
   }
 
   _parentBtn(extraBadge = true) {
@@ -256,7 +269,7 @@ class KidQuestCard extends HTMLElement {
       ${back ? `<button class="iconbtn" data-act="family">${this._icon("back")}</button>` : `<button class="logo" data-hold="parent" title="KidQuest">${KQ_LOGO(40)}</button>`}
       <div class="avatar" data-hold="parent">${kqEsc(kid.avatar)}</div>
       <div class="hello grow"><small>${this._greeting()},</small><h1>${kqEsc(kid.name)}</h1></div>
-      ${kid.streak > 0 ? `<span class="pill fire" title="${this.t("streak", { n: kid.streak })}">${this._icon("fire")}${kid.streak}</span>` : ""}
+      ${kid.streak > 0 ? `<span class="pill fire" title="${this._plural("streak", kid.streak)}">${this._icon("fire")}${kid.streak}</span>` : ""}
       <div class="wallet"><span class="coin">${kqEsc(this._cur)}</span><b>${kid.points}</b><small>${kqEsc(s.currency_name || "")}</small></div>
       ${this._parentBtn()}
     </header>`;
@@ -279,8 +292,17 @@ class KidQuestCard extends HTMLElement {
         <div class="ring ${total && doneN === total ? "done" : ""}" style="--p:${pct}"><span>${total && doneN === total ? "🏆" : `${pct}%`}</span></div>
         <div class="grow"><h2>${total ? this.t("today_progress", { done: doneN, total }) : this.t("no_tasks")}</h2><p>${msg}</p></div>
       </div>
+      ${this._timerBanner(kid)}
       <nav class="tabs glass">${tabs.map(([k, em, l]) => `<button class="tab ${this._tab === k ? "on" : ""}" data-act="tab" data-v="${k}"><span class="em">${em}</span>${l}</button>`).join("")}</nav>
       <section>${body}</section>`;
+  }
+
+  _timersFor(kidId) { return (this._data.timers || []).filter((t) => !kidId || t.child_id === kidId); }
+  _minsLeft(t) { return Math.max(0, Math.ceil((new Date(t.ends).getTime() - Date.now()) / 60000)); }
+  _timerBanner(kid) {
+    const ts = this._timersFor(kid.id);
+    if (!ts.length) return "";
+    return `<div class="timers">${ts.map((t) => { const st = this._hass.states[t.entity_id]; const n = (st && st.attributes.friendly_name) || t.entity_id; return `<div class="timerban glass"><span class="em">${this._emojiOrImg(t.icon || "⏱️")}</span><div class="grow"><b>${kqEsc(t.name)}</b><small>${kqEsc(n)}</small></div><span class="tleft">${this.t("mins_left", { n: this._minsLeft(t) })}</span></div>`; }).join("")}</div>`;
   }
 
   _kidTasks(kid, list) {
@@ -309,6 +331,11 @@ class KidQuestCard extends HTMLElement {
     const late = i.status === "open" && i.due_time && i.date === this._data.today && hm > i.due_time;
     const chips = [];
     if (i.points) chips.push(`<span class="chip pts">+${i.points} ${kqEsc(this._cur)}</span>`);
+    if (task.grading && i.status !== "done") {
+      const best = Math.max(0, ...Object.values(task.grade_bonus || {}).map(Number));
+      if (best) chips.push(`<span class="chip pts">📝 ${this.t("grade_bonus_upto", { n: `+${best} ${kqEsc(this._cur)}` })}</span>`);
+    }
+    if (i.grade) chips.push(`<span class="chip ok">📝 ${this.t("grade")} ${this._gradeLabel(i.grade)}${i.bonus ? ` · +${i.bonus} ${kqEsc(this._cur)}` : ""}</span>`);
     if (i.status === "pending") chips.push(`<span class="chip wait">⏳ ${this.t("waiting")}</span>`);
     else if (i.status === "done") chips.push(`<span class="chip ok">✓ ${this.t("done")}</span>`);
     else if (i.due_time) chips.push(`<span class="chip ${late ? "late" : ""}">🕒 ${this.t("until", { t: i.due_time })}${late ? " · " + this.t("late") : ""}</span>`);
@@ -327,7 +354,7 @@ class KidQuestCard extends HTMLElement {
   _rewardCard(it, kid, opts = {}) {
     const media = it.image
       ? `<div class="mbg" style="background-image:url('${kqEsc(it.image)}')"></div><img src="${kqEsc(it.image)}" alt="" loading="lazy" data-fb="${kqEsc(it.icon || "🎁")}">`
-      : `<span class="em">${kqEsc(it.icon || "🎁")}</span>`;
+      : `<span class="em">${this._emojiOrImg(it.icon || "🎁")}</span>`;
     const stock = it.stock === null || it.stock === undefined ? "" : it.stock <= 0 ? `<span class="stockb">${this.t("sold_out")}</span>` : it.stock <= 3 ? `<span class="stockb">${this.t("only_left", { n: it.stock })}</span>` : "";
     let foot = "";
     if (kid) {
@@ -341,10 +368,13 @@ class KidQuestCard extends HTMLElement {
         foot = `<button class="btn primary" data-act="buy-ask" data-id="${it.id}" ${locked || soldOut ? "disabled" : ""}>${this._icon("gift")}${this.t("buy")}</button>`;
       }
     }
-    if (opts.editable) foot = `<div class="row"><span class="chip">${it.active ? "" : "⏸ "}${it.child_ids?.length ? it.child_ids.map((c) => kqEsc(this._kid(c)?.avatar || "")).join("") : this.t("everyone")}</span>${it.delivery ? '<span class="chip">🤝</span>' : '<span class="chip">⚡</span>'}</div>`;
+    const act = it.action || {};
+    const actChip = act.type === "timer" ? `<span class="chip">⏱️ ${act.minutes} ${this.t("min")}</span>` : act.type === "number" ? `<span class="chip">➕ ${act.value}</span>` : act.type === "script" ? `<span class="chip">⚡ ${this.t("instant")}</span>` : "";
+    if (opts.editable) foot = `<div class="row" style="flex-wrap:wrap;gap:5px"><span class="chip">${it.active ? "" : "⏸ "}${it.child_ids?.length ? it.child_ids.map((c) => kqEsc(this._kid(c)?.avatar || "")).join("") : this.t("everyone")}</span>${actChip || (it.delivery ? '<span class="chip">🤝</span>' : '<span class="chip">⚡</span>')}</div>`;
+    else if (actChip) foot = `<div class="meta" style="margin:0">${actChip}</div>` + foot;
     const locked = kid && this._s.shop_lock && kid.open_required > 0;
     return `<article class="reward ${locked ? "locked" : ""} ${opts.editable && !it.active ? "off" : ""}" style="${it.color ? `--rc:${kqEsc(it.color)}` : ""}${opts.editable && !it.active ? ";opacity:.55" : ""}" ${opts.editable ? `data-act="edit-item" data-id="${it.id}"` : ""}>
-      <div class="media ${it.image_fit === "cover" ? "cover" : ""}">${media}<span class="price">${it.price} ${kqEsc(this._cur)}</span>${stock}</div>
+      <div class="media ${it.image_fit === "cover" ? "cover" : ""} ${it.animation && it.animation !== "none" ? "fx-" + kqEsc(it.animation) : ""}">${media}<span class="price">${it.price} ${kqEsc(this._cur)}</span>${stock}</div>
       <div class="rbody"><h3>${kqEsc(it.name)}</h3>${it.description ? `<p>${kqEsc(it.description)}</p>` : ""}<div class="sp"></div>${foot}</div>
     </article>`;
   }
@@ -353,7 +383,7 @@ class KidQuestCard extends HTMLElement {
     const items = this._visibleItems(kid);
     let html = "";
     if (this._s.shop_lock && kid.open_required > 0) {
-      html += `<div class="lockban glass"><span class="em">🔒</span><div><h3>${this.t("shop_locked")}</h3><p>${this.t("shop_locked_sub", { n: kid.open_required })}</p></div></div>`;
+      html += `<div class="lockban glass"><span class="em">🔒</span><div><h3>${this.t("shop_locked")}</h3><p>${this._plural("shop_locked_sub", kid.open_required)}</p></div></div>`;
     }
     html += items.length ? `<div class="rewards">${items.map((it) => this._rewardCard(it, kid)).join("")}</div>`
       : `<div class="empty"><div class="big">🎁</div><h2>${this.t("no_rewards")}</h2></div>`;
@@ -362,7 +392,7 @@ class KidQuestCard extends HTMLElement {
       html += `<div class="sect">🎒 ${this.t("my_rewards")}<span class="line"></span></div><div class="owned">${mine.map((p) => `
         <div class="orow glass"><div class="oi">${p.image ? `<img src="${kqEsc(p.image)}" alt="" data-fb="${kqEsc(p.icon || "🎁")}">` : kqEsc(p.icon || "🎁")}</div>
         <div class="grow"><b>${kqEsc(p.name)}</b><small>${this._ago(p.ts)}</small></div>
-        ${p.refunded ? `<span class="chip">${this.t("refunded")}</span>` : p.delivered_at ? `<span class="chip ok">✓ ${this.t("handed")}</span>` : `<span class="chip wait">🤝 ${this.t("waiting_handover")}</span>`}</div>`).join("")}</div>`;
+        ${p.refunded ? `<span class="chip">${this.t("refunded")}</span>` : p.delivered_at ? `<span class="chip ok">✓ ${this.t("handed")}</span>` : `<span class="chip wait">🤝 ${this.t("waiting_handover", { parents: kqEsc(this._parents()) })}</span>`}</div>`).join("")}</div>`;
     }
     return html;
   }
@@ -380,8 +410,8 @@ class KidQuestCard extends HTMLElement {
 
   _histRow(h, showKid) {
     const kid = this._kid(h.child_id);
-    const em = { done: "✅", approved: "✅", submitted: "📨", rejected: "↩️", missed: "💤", purchase: "🎁", refund: "💸", delivered: "🤝", adjust: "✨", reset: "🧮", streak: "🔥", undone: "↩️" }[h.kind] || "•";
-    const title = h.kind === "streak" ? this.t("streak", { n: h.title }) : h.title || this.t("h_" + h.kind);
+    const em = { grade: "📝", timer_end: "⏱️", done: "✅", approved: "✅", submitted: "📨", rejected: "↩️", missed: "💤", purchase: "🎁", refund: "💸", delivered: "🤝", adjust: "✨", reset: "🧮", streak: "🔥", undone: "↩️" }[h.kind] || "•";
+    const title = h.kind === "streak" ? this._plural("streak", Number(h.title)) : h.kind === "grade" ? `${h.title}: ${this.t("grade")} ${this._gradeLabel(h.grade)}` : h.title || this.t("h_" + h.kind);
     const delta = h.delta ? `<span class="delta ${h.delta > 0 ? "plus" : "minus"}">${h.delta > 0 ? "+" : ""}${h.delta} ${kqEsc(this._cur)}</span>` : "";
     return `<div class="hrow"><div class="hi">${em}</div><div class="ht">${showKid && kid ? `${kqEsc(kid.avatar)} ` : ""}${kqEsc(title)}<small>${this.t("h_" + h.kind)} · ${this._ago(h.ts)}</small></div>${delta}</div>`;
   }
@@ -418,7 +448,7 @@ class KidQuestCard extends HTMLElement {
         return `<button class="kidtile glass" style="--c:${kqEsc(k.color)}" data-act="pick" data-id="${k.id}">
           <div class="row"><div class="avatar">${kqEsc(k.avatar)}</div><div class="grow"><h2>${kqEsc(k.name)}</h2><div class="kpts">${kqEsc(this._cur)} ${k.points}${k.streak ? ` <span class="pill fire">${this._icon("fire")}${k.streak}</span>` : ""}</div></div>
           <div class="ring ${list.length && done === list.length ? "done" : ""}" style="--p:${pct}"><span>${list.length && done === list.length ? "🏆" : `${done}/${list.length}`}</span></div></div>
-          ${next.length ? `<div class="nexts">${next.map((t) => `<span>${kqEsc(/^(\/|http)/.test(t.icon) ? "•" : t.icon)} ${kqEsc(t.title)}</span>`).join("")}</div>` : `<div class="nexts"><span>🎉 ${this.t("all_done")}</span></div>`}
+          ${next.length ? `<div class="nexts">${next.map((t) => `<span>${this._iconInline(t.icon)}${kqEsc(t.title)}</span>`).join("")}</div>` : `<div class="nexts"><span>🎉 ${this.t("all_done")}</span></div>`}
         </button>`;
       }).join("")}</div>`;
   }
@@ -473,10 +503,18 @@ class KidQuestCard extends HTMLElement {
       const k = this._kid(i.child_id) || {};
       const t = this._task(i.task_id) || { title: "?", icon: "❔" };
       return `<div class="prow"><div class="pa" style="--c:${kqEsc(k.color)}">${kqEsc(k.avatar)}</div>
-        <div class="pt"><b>${/^(\/|http)/.test(t.icon) ? "" : kqEsc(t.icon) + " "}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}</small></div>
+        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${t.grading ? " · 📝 " + this.t("grade") : ""}</small></div>
         <div class="acts"><button class="sq no" data-act="reject" data-id="${i.id}" title="${this.t("reject")}">${this._icon("undo")}</button><button class="sq ok" data-act="approve" data-id="${i.id}" title="${this.t("approve")}">${this._icon("check")}</button></div></div>`;
     }).join("") : `<p class="sub" style="font-weight:700;margin:0">${this.t("nothing_pending")}</p>`;
     left += `</div>`;
+    const timers = this._timersFor(null);
+    if (timers.length) {
+      left += `<div class="panel glass" style="margin-top:14px"><h2>⏱️ ${this.t("running")}</h2>${timers.map((t) => {
+        const k = this._kid(t.child_id) || {};
+        return `<div class="prow"><div class="pa">${this._emojiOrImg(t.icon || "⏱️")}</div><div class="pt"><b>${kqEsc(t.name)}</b><small>${kqEsc(k.avatar || "")} ${kqEsc(k.name || "")} · ${this.t("mins_left", { n: this._minsLeft(t) })}</small></div>
+          <div class="acts"><button class="sq no" data-act="end-timer" data-id="${t.id}" title="${this.t("end_timer")}">${this._icon("close")}</button></div></div>`;
+      }).join("")}</div>`;
+    }
     if (deliv.length) {
       left += `<div class="panel glass" style="margin-top:14px"><h2>🤝 ${this.t("deliveries")}</h2>${deliv.map((p) => {
         const k = this._kid(p.child_id) || {};
@@ -506,7 +544,9 @@ class KidQuestCard extends HTMLElement {
     } else if (t.schedule === "weekly") s = this.t("sch_week_txt");
     else if (t.schedule === "monthly") s = `${this.t("sch_monthly")} ${this.t("sch_month_txt", { d: t.day_of_month })}`;
     const parts = [s];
-    if (t.slot && t.slot !== "any") parts.push(this.t("slot_" + t.slot));
+    const slots = (t.slots || [t.slot || "any"]).filter((x) => x !== "any");
+    if (slots.length && ["daily", "weekdays"].includes(t.schedule)) parts.push(slots.map((x) => this.t("slot_" + x)).join(" + "));
+    if (t.grading) parts.push("📝 " + this.t("grade"));
     if (t.due_time) parts.push("🕒 " + t.due_time);
     return parts.join(" · ");
   }
@@ -559,7 +599,7 @@ class KidQuestCard extends HTMLElement {
     const d = this._data;
     const hist = d.history.filter((h) => !this._hfilter || h.child_id === this._hfilter).slice(-80).reverse();
     return `<div class="panel glass"><h2>🕘 ${this.t("p_history")}<span class="sp"></span><button class="btn small danger" data-act="clear-ask">${this._icon("trash")}${this.t("clear_history")}</button></h2>
-      <div class="filters seg"><button class="${!this._hfilter ? "on" : ""}" data-act="hfilter" data-v="">${this.t("all_kids")}</button>${d.children.map((k) => `<button class="${this._hfilter === k.id ? "on" : ""}" data-act="hfilter" data-v="${k.id}">${kqEsc(k.avatar)} ${kqEsc(k.name)}</button>`).join("")}</div>
+      <div class="filters seg ${d.children.length < 2 ? "hidden" : ""}"><button class="${!this._hfilter ? "on" : ""}" data-act="hfilter" data-v="">${this.t("all_kids")}</button>${d.children.map((k) => `<button class="${this._hfilter === k.id ? "on" : ""}" data-act="hfilter" data-v="${k.id}">${kqEsc(k.avatar)} ${kqEsc(k.name)}</button>`).join("")}</div>
       <div class="hist">${hist.map((h) => this._histRow(h, true)).join("") || `<p class="sub">${this.t("nothing_yet")}</p>`}</div></div>`;
   }
 
@@ -578,6 +618,7 @@ class KidQuestCard extends HTMLElement {
     const game = `<div class="panel glass"><h2>🎲 ${this.t("s_game")}</h2>
       <div class="cols2"><div class="field"><label>${this.t("s_currency")} · ${this.t("s_currency_name")}</label><input class="inp" data-s="currency_name" value="${kqEsc(s.currency_name)}"></div>
       <div class="field"><label>${this.t("s_currency_icon")}</label><input class="inp" data-s="currency_icon" value="${kqEsc(s.currency_icon)}"></div></div>
+      <div class="field"><label>${this.t("s_parent_title")}</label><input class="inp" data-s="parent_title" value="${kqEsc(s.parent_title || "")}" placeholder="${this.t("parents_default")}"></div>
       ${this._tg("approval_required", this.t("s_approval"))}${this._tg("kid_undo", this.t("s_kid_undo"))}${this._tg("shop_lock", this.t("s_shop_lock"))}${this._tg("carry_over", this.t("s_carry"))}
       <div class="cols2" style="margin-top:8px"><div class="field"><label>${this.t("s_day_start")}</label><input class="inp" type="time" data-s="day_start" value="${kqEsc(s.day_start)}"></div><div></div>
       <div class="field"><label>${this.t("s_streak_days")}</label><input class="inp" type="number" min="0" data-s="streak_days" value="${s.streak_days}"></div>
@@ -591,6 +632,7 @@ class KidQuestCard extends HTMLElement {
     const sel = s.notify_services || [];
     const note = `<div class="panel glass"><h2>📲 ${this.t("s_notify")}</h2>
       <div class="field"><span class="lbl">${this.t("s_notify_devices")}</span>${notify.length ? `<div class="seg">${notify.map((n) => `<button class="${sel.includes(n) ? "on" : ""}" data-act="notify-toggle" data-id="${kqEsc(n)}">📱 ${kqEsc(n.replace("notify.", "").replace("mobile_app_", ""))}</button>`).join("")}</div>` : `<p class="sub" style="margin:0">${u ? this.t("s_none_found") : "…"}</p>`}</div>
+      ${this._tg("notify_persistent", this.t("s_notify_persistent"), this.t("s_notify_persistent_hint"))}
       ${this._tg("notify_done", this.t("s_notify_done"))}${this._tg("notify_purchase", this.t("s_notify_buy"))}</div>`;
     return `<div class="twocol"><div style="display:flex;flex-direction:column;gap:14px">${game}${show}</div><div style="display:flex;flex-direction:column;gap:14px">${sec}${note}</div></div>`;
   }
@@ -652,6 +694,7 @@ class KidQuestCard extends HTMLElement {
       case "kid": inner = this._mKid(); break;
       case "item": inner = this._mItem(); break;
       case "points": inner = this._mPoints(); narrow = true; break;
+      case "grade": inner = this._mGrade(); narrow = true; break;
       case "info": inner = `<div class="cele"><div class="big">🔐</div><p style="margin-top:12px">${kqEsc(m.text)}</p><button class="btn primary" data-act="close-modal">OK</button></div>`; narrow = true; break;
     }
     const scroll = this._mw.querySelector(".modal")?.scrollTop || 0;
@@ -691,9 +734,20 @@ class KidQuestCard extends HTMLElement {
 
   _mCele() {
     const m = this._modal;
-    return `<div class="cele"><div class="big">${m.image ? `<img src="${kqEsc(m.image)}" alt="" data-fb="${kqEsc(m.icon || "🎉")}">` : kqEsc(m.icon || "🎉")}</div>
-      <h2>${this.t("bought")}</h2><p>${this.t(m.delivery ? "bought_sub" : "bought_sub_instant", { t: kqEsc(m.name) })}</p>
+    return `<div class="cele"><div class="big ${m.anim ? "fx-" + m.anim : ""}">${m.image ? `<img src="${kqEsc(m.image)}" alt="" data-fb="${kqEsc(m.icon || "🎉")}">` : kqEsc(m.icon || "🎉")}</div>
+      <h2>${this.t("bought")}</h2><p>${this.t(m.action === "timer" ? "bought_sub_timer" : m.action && m.action !== "none" ? "bought_sub_action" : m.delivery ? "bought_sub" : "bought_sub_instant", { t: kqEsc(m.name), parents: kqEsc(this._parents()), m: m.minutes, e: kqEsc(m.entity || "") })}</p>
       <button class="btn primary" data-act="close-modal">🎉 OK</button></div>`;
+  }
+
+  _mGrade() {
+    const inst = this._data.instances.find((i) => i.id === this._modal.id);
+    const task = inst && this._task(inst.task_id);
+    const kid = inst && this._kid(inst.child_id);
+    if (!task || !kid) return "";
+    const names = this.t("grade_names");
+    return `${this._mhead("📝 " + this.t("grade_q"))}<p class="sub" style="margin:0 0 12px;font-weight:700">${kqEsc(kid.avatar)} ${kqEsc(kid.name)} · ${kqEsc(task.title)} · +${inst.points} ${kqEsc(this._cur)}</p>
+      <div class="gpick">${["1", "2", "3", "4", "5", "6"].map((g, n) => { const b = Number((task.grade_bonus || {})[g] || 0); return `<button data-act="grade-pick" data-v="${g}"><b>${this._gradeLabel(g)}</b><small>${kqEsc(names[n])}</small><span class="${b ? "plus" : ""}">${b ? `+${b} ${kqEsc(this._cur)}` : "–"}</span></button>`; }).join("")}</div>
+      <button class="btn" style="width:100%;margin-top:10px" data-act="grade-pick" data-v="">${this.t("approve_no_grade")}</button>`;
   }
 
   _mPoints() {
@@ -711,10 +765,26 @@ class KidQuestCard extends HTMLElement {
   }
   _kidChips(field, ids) {
     const kids = this._data.children;
+    if (kids.length === 1) return `<div class="seg kids"><button class="on" disabled>${kqEsc(kids[0].avatar)} ${kqEsc(kids[0].name)}</button></div>`;
     return `<div class="seg kids"><button class="${!ids.length ? "on" : ""}" data-act="set-all" data-f="${field}">👨‍👩‍👧 ${this.t("everyone")}</button>${kids.map((k) => `<button class="${ids.includes(k.id) ? "on" : ""}" data-act="toggle" data-f="${field}" data-v="${k.id}">${kqEsc(k.avatar)} ${kqEsc(k.name)}</button>`).join("")}</div>`;
   }
   _emojiGrid(field, list, value) {
-    return `<div class="emojis">${list.map((e) => `<button class="${value === e ? "on" : ""}" data-act="set" data-f="${field}" data-v="${e}">${e}</button>`).join("")}</div>`;
+    this._egrid = this._egrid || {};
+    this._egrid[field] = list;
+    const q = (this._modal && this._modal.esearch && this._modal.esearch[field]) || "";
+    return `<input class="inp esearch" type="search" enterkeyhint="search" placeholder="🔍 ${this.t("icon_search")}" data-esearch="${field}" value="${kqEsc(q)}" autocomplete="off">
+      <div class="emojis" data-egrid="${field}">${this._emojiItems(field, q, value)}</div>`;
+  }
+  _emojiItems(field, q, value) {
+    let list = this._egrid[field] || [];
+    let hint = "";
+    const query = String(q || "").trim();
+    if (/^mdi:[a-z0-9-]+$/.test(query)) list = [query];
+    else if (query) {
+      list = kqEmojiSearch(query);
+      if (!list.length) hint = `<p class="sub ehint">${this.t("icon_none", { q: kqEsc(query) })}</p>`;
+    }
+    return list.map((e) => `<button class="${value === e ? "on" : ""}" data-act="set" data-f="${field}" data-v="${kqEsc(e)}" title="${kqEsc(e)}">${this._emojiOrImg(e)}</button>`).join("") + hint;
   }
   _toggleF(field, label, value, hint) {
     return `<label class="toggle"><input type="checkbox" data-f="${field}" ${value ? "checked" : ""}><span class="sw"></span><span class="grow">${label}${hint ? `<small>${hint}</small>` : ""}</span></label>`;
@@ -736,7 +806,9 @@ class KidQuestCard extends HTMLElement {
       <div class="field"><label>${this.t("repeat")}</label>${this._seg("schedule", [["once", this.t("sch_once")], ["daily", this.t("sch_daily")], ["weekdays", this.t("sch_weekdays")], ["weekly", this.t("sch_weekly")], ["monthly", this.t("sch_monthly")]], d.schedule)}</div>
       ${d.schedule === "weekdays" ? `<div class="field"><div class="seg">${days.map((n, i) => `<button class="${d.days.includes(i) ? "on" : ""}" data-act="toggle-day" data-v="${i}">${n}</button>`).join("")}</div></div>` : ""}
       ${d.schedule === "monthly" ? `<div class="field"><label>${this.t("day_of_month")}</label>${this._stepper("day_of_month", d.day_of_month, 1)}</div>` : ""}
-      ${["daily", "weekdays"].includes(d.schedule) ? `<div class="field"><label>${this.t("time_of_day")}</label>${this._seg("slot", [["any", "✨ " + this.t("slot_any_l")], ["morning", "🌅 " + this.t("slot_morning")], ["noon", "☀️ " + this.t("slot_noon")], ["evening", "🌙 " + this.t("slot_evening")]], d.slot)}</div>` : ""}
+      ${["daily", "weekdays"].includes(d.schedule) ? `<div class="field"><label>${this.t("time_of_day")}</label><div class="seg">${[["any", "✨ " + this.t("slot_any_l")], ["morning", "🌅 " + this.t("slot_morning")], ["noon", "☀️ " + this.t("slot_noon")], ["evening", "🌙 " + this.t("slot_evening")]].map(([v, l]) => `<button class="${d.slots.includes(v) ? "on" : ""}" data-act="toggle-slot" data-v="${v}">${l}</button>`).join("")}</div><small class="sub hint">${this.t("slots_hint")}</small></div>` : ""}
+      <div class="field">${this._toggleF("grading", "📝 " + this.t("grading"), d.grading, this.t("grading_hint"))}
+      ${d.grading ? `<div class="grades">${["1", "2", "3", "4", "5", "6"].map((g) => `<label class="gcell"><span>${this.t("grade")} ${this._gradeLabel(g)}</span><input class="inp" type="number" min="0" inputmode="numeric" data-gb="${g}" value="${Number((d.grade_bonus || {})[g] || 0)}"></label>`).join("")}</div><small class="sub hint">${this.t("grading_bonus_hint", { cur: kqEsc(this._cur) })}</small>` : ""}</div>
       <details class="adv" ${d._adv ? "open" : ""} data-adv><summary>${this.t("advanced")}</summary>
         <div class="cols2"><div class="field"><label>${this.t("due_time")}</label><input class="inp" type="time" data-f="due_time" value="${kqEsc(d.due_time || "")}"></div>
         <div class="field"><label>${this.t("per_day")}</label>${this._stepper("per_day", d.per_day, 1)}</div>
@@ -777,10 +849,12 @@ class KidQuestCard extends HTMLElement {
       <div class="field"><label>${this.t("description")}</label><input class="inp" data-f="description" value="${kqEsc(d.description || "")}" maxlength="200" data-live></div>
       <div class="cols2"><div class="field"><label>${this.t("price")} ${kqEsc(this._cur)}</label>${this._stepper("price", d.price)}</div>
       <div class="field"><label>${this.t("stock")}</label><input class="inp" type="number" min="0" data-f="stock" value="${kqEsc(d.stock)}"></div></div>
-      ${!d.image ? `<div class="field"><label>${this.t("icon")}</label>${this._emojiGrid("icon", KQ_REWARD_EMOJI, d.icon)}</div>` : ""}
+      ${!d.image ? `<div class="field"><label>${this.t("icon")}</label>${this._emojiGrid("icon", KQ_REWARD_EMOJI, d.icon)}<input class="inp" style="margin-top:6px;max-width:160px" data-f="icon" value="${kqEsc(d.icon)}" data-live placeholder="${this.t("own_icon")}"></div>` : ""}
+      <div class="field"><label>✨ ${this.t("animation")}</label>${this._seg("animation", [["none", this.t("anim_none")], ["float", "🎈 " + this.t("anim_float")], ["wiggle", "🫨 " + this.t("anim_wiggle")], ["pulse", "💓 " + this.t("anim_pulse")], ["spin", "🔄 " + this.t("anim_spin")], ["sparkle", "✨ " + this.t("anim_sparkle")]], d.animation || "none")}<small class="sub hint">${this.t("anim_hint")}</small></div>
       <div class="field"><label>${this.t("color")}</label><div class="colors"><button class="${!d.color ? "on" : ""}" style="--c:conic-gradient(#7c5cff,#ec4899,#22c3a6,#7c5cff)" data-act="set" data-f="color" data-v=""></button>${KQ_COLORS.map((c) => `<button class="${d.color === c ? "on" : ""}" style="--c:${c}" data-act="set" data-f="color" data-v="${c}"></button>`).join("")}</div></div>
       <div class="field"><label>${this.t("for_whom")}</label>${this._kidChips("child_ids", d.child_ids)}</div>
-      ${this._toggleF("delivery", this.t("delivery"), d.delivery, this.t("delivery_hint"))}${this._toggleF("active", this.t("active"), d.active)}
+      ${this._actionFields(d)}
+      ${(d.action || {}).type === "timer" ? "" : this._toggleF("delivery", this.t("delivery"), d.delivery, this.t("delivery_hint", { parents: kqEsc(this._parents()) }))}${this._toggleF("active", this.t("active"), d.active)}
       <div class="mfoot">${!isNew ? `<button class="btn danger" data-act="del-item">${this._icon("trash")}</button>` : ""}<span class="sp"></span><button class="btn" data-act="close-modal">${this.t("cancel")}</button><button class="btn primary" data-act="save-item" ${this._modal.uploading ? "disabled" : ""}>${this.t("save")}</button></div>`;
   }
 
@@ -810,9 +884,42 @@ class KidQuestCard extends HTMLElement {
     this._idleTimer = setTimeout(() => this._closeAdmin(), 5 * 60 * 1000);
   }
 
+  _actionFields(d) {
+    const a = { type: "none", entity_id: "", minutes: 30, value: 30, ...(d.action || {}) };
+    const domains = { timer: ["switch", "input_boolean", "light", "fan", "media_player", "remote", "siren"], number: ["number", "input_number"], script: ["script", "automation", "scene"] }[a.type] || [];
+    const states = Object.values((this._hass && this._hass.states) || {})
+      .filter((st) => domains.includes(st.entity_id.split(".")[0]))
+      .map((st) => ({ id: st.entity_id, name: st.attributes.friendly_name || st.entity_id }))
+      .sort((x, y) => x.name.localeCompare(y.name));
+    if (a.entity_id && !states.some((x) => x.id === a.entity_id)) states.unshift({ id: a.entity_id, name: a.entity_id });
+    let extra = "";
+    if (a.type !== "none") {
+      extra = `<div class="field" style="margin-top:10px"><label>${this.t("act_entity_" + a.type)}</label><select class="inp" data-af="entity_id"><option value="">${this.t("act_choose")}</option>${states.map((x) => `<option value="${kqEsc(x.id)}" ${x.id === a.entity_id ? "selected" : ""}>${kqEsc(x.name)} · ${kqEsc(x.id)}</option>`).join("")}</select></div>`;
+      if (a.type === "timer") extra += `<div class="field"><label>${this.t("act_minutes")}</label><div class="stepper"><button class="sq" data-act="astep" data-k="minutes" data-v="-5">−</button><input class="inp" type="number" min="1" inputmode="numeric" data-af="minutes" value="${a.minutes}"><button class="sq" data-act="astep" data-k="minutes" data-v="5">+</button></div></div>`;
+      if (a.type === "number") extra += `<div class="field"><label>${this.t("act_value")}</label><div class="stepper"><button class="sq" data-act="astep" data-k="value" data-v="-5">−</button><input class="inp" type="number" inputmode="numeric" data-af="value" value="${a.value}"><button class="sq" data-act="astep" data-k="value" data-v="5">+</button></div></div>`;
+      extra += `<small class="sub hint">${this.t("act_hint_" + a.type)}</small>`;
+    }
+    return `<div class="field actbox"><label>🔗 ${this.t("act_title")}</label><div class="seg">${[["none", this.t("act_none")], ["timer", "⏱️ " + this.t("act_timer")], ["number", "➕ " + this.t("act_number")], ["script", "⚡ " + this.t("act_script")]].map(([v, l]) => `<button class="${a.type === v ? "on" : ""}" data-act="set-action" data-v="${v}">${l}</button>`).join("")}</div>${extra}</div>`;
+  }
+
   _onInput(e) {
     const el = e.composedPath()[0];
     if (!el.dataset) return;
+    if (el.dataset.esearch && this._modal) {
+      const field = el.dataset.esearch;
+      this._modal.esearch = { ...(this._modal.esearch || {}), [field]: el.value };
+      const grid = this._mw.querySelector(`[data-egrid="${field}"]`);
+      if (grid) grid.innerHTML = this._emojiItems(field, el.value, this._modal.draft && this._modal.draft[field]);
+      return;
+    }
+    if (el.dataset.gb && this._modal?.draft) {
+      this._modal.draft.grade_bonus = { ...(this._modal.draft.grade_bonus || {}), [el.dataset.gb]: Number(el.value) || 0 };
+      return;
+    }
+    if (el.dataset.af && this._modal?.draft) {
+      this._modal.draft.action = { ...(this._modal.draft.action || {}), [el.dataset.af]: el.type === "number" ? Number(el.value) : el.value };
+      return;
+    }
     if (el.dataset.f && this._modal && this._modal.draft) {
       const f = el.dataset.f;
       let v = el.type === "checkbox" ? el.checked : el.value;
@@ -833,9 +940,13 @@ class KidQuestCard extends HTMLElement {
     const el = e.composedPath()[0];
     if (!el.dataset) return;
     if (el.hasAttribute("data-file")) return this._onFile(el);
+    if (el.dataset.af && this._modal?.draft) {
+      this._modal.draft.action = { ...(this._modal.draft.action || {}), [el.dataset.af]: el.type === "number" ? Number(el.value) : el.value };
+      return;
+    }
     if (el.dataset.f && this._modal?.draft) {
       this._modal.draft[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value;
-      if (this._modal.kind === "item" && ["stock"].includes(el.dataset.f)) this._renderModal();
+      if ((this._modal.kind === "item" && ["stock", "icon"].includes(el.dataset.f)) || el.dataset.f === "grading") { this._syncDetails(); this._renderModal(); }
       return;
     }
     if (el.dataset.s) {
@@ -853,6 +964,7 @@ class KidQuestCard extends HTMLElement {
     this._renderModal();
     try {
       const dataUrl = await this._prepareImage(file);
+      if (!dataUrl) return;
       const res = await this._hass.connection.sendMessagePromise({ type: "kidquest/upload", content: dataUrl, token: this._token || undefined });
       if (this._modal?.draft) {
         this._modal.draft.image = res.url;
@@ -864,7 +976,29 @@ class KidQuestCard extends HTMLElement {
     if (this._modal) { this._modal.uploading = false; this._renderModal(); }
   }
 
+  async _isAnimated(file) {
+    if (!/image\/(gif|webp|png|apng)/.test(file.type)) return false;
+    const buf = new Uint8Array(await file.slice(0, Math.min(file.size, 4 * 1024 * 1024)).arrayBuffer());
+    const has = (txt) => { const c = [...txt].map((ch) => ch.charCodeAt(0)); outer: for (let n = 0; n < buf.length - c.length; n++) { for (let k = 0; k < c.length; k++) if (buf[n + k] !== c[k]) continue outer; return true; } return false; };
+    if (file.type === "image/gif") {
+      let frames = 0;
+      for (let n = 0; n < buf.length - 3; n++) if (buf[n] === 0x21 && buf[n + 1] === 0xf9 && buf[n + 2] === 0x04) { if (++frames > 1) return true; }
+      return false;
+    }
+    if (file.type === "image/webp") return has("ANIM");
+    return has("acTL");
+  }
+
+  _readDataUrl(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+  }
+
   async _prepareImage(file) {
+    if (await this._isAnimated(file)) {
+      // Keep animations intact: upload the original file instead of re-encoding it.
+      if (file.size > 2.8 * 1024 * 1024) { this._toast(this.t("e_anim_too_large"), true); return null; }
+      return this._readDataUrl(file);
+    }
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -920,7 +1054,12 @@ class KidQuestCard extends HTMLElement {
       "confirm-yes": async () => { const run = m && m.run; this._closeModal(); if (run) { try { await run(); } catch (_) { /* toast */ } } },
       "buy-ask": () => this._openModal({ kind: "buy", id, kid: this._route?.kid?.id }),
       buy: () => this._buy(id),
-      approve: () => this._act("approve", { instance_id: id }).catch(() => {}),
+      approve: () => {
+        const inst = this._data.instances.find((i) => i.id === id);
+        const task = inst && this._task(inst.task_id);
+        if (task && task.grading) { this._openModal({ kind: "grade", id }); return; }
+        this._act("approve", { instance_id: id }).catch(() => {});
+      },
       reject: () => this._act("reject", { instance_id: id }).catch(() => {}),
       "approve-all": () => this._act("approve_all", {}).catch(() => {}),
       deliver: () => this._act("deliver", { purchase_id: id }).catch(() => {}),
@@ -933,16 +1072,21 @@ class KidQuestCard extends HTMLElement {
       },
       hfilter: () => { this._hfilter = v; this._render(); },
       "clear-ask": () => this._openModal({ kind: "confirm", emoji: "🧹", danger: true, text: this.t("clear_q"), yes: this.t("delete"), run: () => this._act("clear_history", {}) }),
-      "new-task": () => this._openModal({ kind: "task", focus: "[data-autofocus]", draft: { icon: "✅", title: "", description: "", points: 2, child_ids: [], schedule: "daily", days: [0, 1, 2, 3, 4], day_of_month: 1, slot: "any", due_time: "", per_day: 1, penalty: 0, approval: "inherit", required: true, active: true } }),
-      "edit-task": () => { const t = this._task(id); if (t) this._openModal({ kind: "task", draft: { ...t, task_id: t.id, days: [...(t.days || [])], child_ids: [...(t.child_ids || [])], due_time: t.due_time || "" } }); },
+      "new-task": () => this._openModal({ kind: "task", focus: "[data-autofocus]", draft: { icon: "✅", title: "", description: "", points: 2, child_ids: [], schedule: "daily", days: [0, 1, 2, 3, 4], day_of_month: 1, slots: ["any"], due_time: "", per_day: 1, penalty: 0, approval: "inherit", required: true, active: true, grading: false, grade_bonus: { 1: 5, 2: 3, 3: 1, 4: 0, 5: 0, 6: 0 } } }),
+      "edit-task": () => { const t = this._task(id); if (t) this._openModal({ kind: "task", draft: { ...t, task_id: t.id, days: [...(t.days || [])], child_ids: [...(t.child_ids || [])], slots: [...(t.slots || [t.slot || "any"])], grade_bonus: { ...(t.grade_bonus || { 1: 5, 2: 3, 3: 1 }) }, due_time: t.due_time || "" } }); },
+      "toggle-slot": () => { this._syncDetails(); let sl = m.draft.slots.filter((x) => x !== "any"); if (v === "any") sl = []; else if (sl.includes(v)) sl = sl.filter((x) => x !== v); else sl.push(v); m.draft.slots = sl.length ? sl : ["any"]; this._renderModal(); },
+      "grade-pick": () => { const inst = m.id; this._closeModal(); this._act("approve", { instance_id: inst, grade: v || null }).then(() => this._toast(v ? `📝 ${this.t("grade")} ${this._gradeLabel(v)}` : this.t("approved"))).catch(() => {}); },
+      "end-timer": () => this._openModal({ kind: "confirm", emoji: "⏱️", text: this.t("end_timer_q"), yes: this.t("end_timer"), run: () => this._act("end_timer", { timer_id: id }) }),
+      "set-action": () => { this._syncDetails(); m.draft.action = { ...(m.draft.action || {}), type: v }; if (v !== "none" && !m.draft.action.entity_id) m.draft.action.entity_id = ""; this._renderModal(); },
       "save-task": () => this._saveTask(),
       "del-task": () => { const tid = m.draft.task_id; this._openModal({ kind: "confirm", emoji: "🗑️", danger: true, text: this.t("delete_q"), yes: this.t("delete"), run: () => this._act("delete_task", { task_id: tid }) }); },
       "new-kid": () => { const n = this._data.children.length; this._openModal({ kind: "kid", draft: { name: "", avatar: KQ_AVATARS[n % KQ_AVATARS.length], color: KQ_COLORS[n % KQ_COLORS.length], user_id: "" } }); },
       "edit-kid": () => { const k = this._kid(id); if (k) this._openModal({ kind: "kid", draft: { child_id: k.id, name: k.name, avatar: k.avatar, color: k.color, user_id: k.user_id || "", points: k.points, _points0: k.points } }); },
       "save-kid": () => this._saveKid(),
       "del-kid": () => { const cid = m.draft.child_id; this._openModal({ kind: "confirm", emoji: "⚠️", danger: true, text: `${m.draft.name}: ${this.t("delete_q")}`, yes: this.t("delete"), run: () => this._act("remove_child", { child_id: cid }) }); },
-      "new-item": () => this._openModal({ kind: "item", draft: { name: "", description: "", price: 10, icon: "🎁", image: null, image_fit: "contain", stock: "", child_ids: [], delivery: true, active: true, color: "" } }),
-      "edit-item": () => { const it = (this._data.shop || []).find((x) => x.id === id); if (it) this._openModal({ kind: "item", draft: { ...it, item_id: it.id, stock: it.stock === null || it.stock === undefined ? "" : it.stock, child_ids: [...(it.child_ids || [])], color: it.color || "" } }); },
+      "new-item": () => this._openModal({ kind: "item", draft: { name: "", description: "", price: 10, icon: "🎁", image: null, image_fit: "contain", stock: "", child_ids: [], delivery: true, active: true, color: "", animation: "none", action: { type: "none", entity_id: "", minutes: 30, value: 30 } } }),
+      "edit-item": () => { const it = (this._data.shop || []).find((x) => x.id === id); if (it) this._openModal({ kind: "item", draft: { ...it, item_id: it.id, stock: it.stock === null || it.stock === undefined ? "" : it.stock, child_ids: [...(it.child_ids || [])], color: it.color || "", animation: it.animation || "none", action: { type: "none", entity_id: "", minutes: 30, value: 30, ...(it.action || {}) } } }); },
+      astep: () => { this._syncDetails(); const k = el.dataset.k; const a = { minutes: 30, value: 30, ...(m.draft.action || {}) }; a[k] = Math.max(k === "minutes" ? 1 : -100000, (Number(a[k]) || 0) + Number(v)); m.draft.action = a; this._renderModal(); },
       "save-item": () => this._saveItem(),
       "del-item": () => { const iid = m.draft.item_id; this._openModal({ kind: "confirm", emoji: "🗑️", danger: true, text: this.t("delete_q"), yes: this.t("delete"), run: () => this._act("delete_item", { item_id: iid }) }); },
       "img-remove": () => { m.draft.image = null; this._renderModal(); },
@@ -1007,7 +1151,9 @@ class KidQuestCard extends HTMLElement {
     if (!kid || !it) return;
     try {
       await this._act("buy", { item_id: id, child_id: kid.id });
-      this._openModal({ kind: "cele", name: it.name, icon: it.icon, image: it.image, delivery: it.delivery });
+      const act = it.action || {};
+      const st = act.entity_id && this._hass.states[act.entity_id];
+      this._openModal({ kind: "cele", name: it.name, icon: it.icon, image: it.image, delivery: it.delivery, anim: it.animation && it.animation !== "none" ? it.animation : "", action: act.type || "none", minutes: act.minutes, entity: (st && st.attributes.friendly_name) || act.entity_id });
       this._celebrate(window.innerWidth / 2, window.innerHeight / 3, 160);
     } catch (_) { this._closeModal(); }
   }
@@ -1016,7 +1162,8 @@ class KidQuestCard extends HTMLElement {
     const d = { ...this._modal.draft };
     const payload = {
       title: d.title, description: d.description, icon: d.icon, points: Number(d.points) || 0, child_ids: d.child_ids,
-      schedule: d.schedule, days: d.days, day_of_month: Number(d.day_of_month) || 1, slot: ["daily", "weekdays"].includes(d.schedule) ? d.slot : "any",
+      schedule: d.schedule, days: d.days, day_of_month: Number(d.day_of_month) || 1, slots: ["daily", "weekdays"].includes(d.schedule) ? d.slots : ["any"],
+      grading: !!d.grading, grade_bonus: d.grade_bonus || {},
       due_time: d.due_time || null, per_day: Number(d.per_day) || 1, penalty: Number(d.penalty) || 0, approval: d.approval,
       required: !!d.required, active: !!d.active,
     };
@@ -1050,8 +1197,11 @@ class KidQuestCard extends HTMLElement {
     const payload = {
       name: d.name, description: d.description, price: Number(d.price) || 0, icon: d.icon, image: d.image || "",
       image_fit: d.image_fit, stock: d.stock === "" || d.stock === null ? null : Number(d.stock), child_ids: d.child_ids,
-      delivery: !!d.delivery, active: !!d.active, color: d.color || "",
+      delivery: !!d.delivery, active: !!d.active, color: d.color || "", animation: d.animation || "none",
+      action: { type: "none", minutes: 30, value: 30, ...(d.action || {}) },
     };
+    const a = payload.action;
+    if (a.type !== "none" && !a.entity_id) { this._toast(this.t("e_entity_required"), true); return; }
     try {
       if (d.item_id) await this._act("update_item", { item_id: d.item_id, ...payload });
       else await this._act("add_item", payload);
