@@ -1,0 +1,14 @@
+{
+  "domain": "kidquest",
+  "name": "KidQuest",
+  "codeowners": ["@Snake-23"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/Snake-23/kidquest",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Snake-23/kidquest/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

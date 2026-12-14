@@ -1,0 +1,224 @@
+{
+  "title": "KidQuest",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Willkommen bei KidQuest 🛡️",
+        "description": "In vier kurzen Schritten ist alles startklar. Zuerst: Womit sammeln deine Kinder? Diese Belohnungs-Währung siehst du überall in der App. Du kannst sie später jederzeit ändern.",
+        "data": {
+          "currency": "Währung",
+          "custom_name": "Eigene Währung: Name",
+          "custom_icon": "Eigene Währung: Emoji",
+          "restore": "Vorherige KidQuest-Daten wiederherstellen"
+        },
+        "data_description": {
+          "custom_name": "Nur nötig, wenn du oben „Eigene“ gewählt hast, z. B. Taler",
+          "custom_icon": "Ein Emoji, z. B. 🍪",
+          "restore": "Es wurde eine Sicherung einer früheren Installation gefunden. Aktivieren, um Kinder, Punkte, Aufgaben und Shop zurückzuholen."
+        }
+      },
+      "children": {
+        "title": "Wer spielt mit? 👧🧒",
+        "description": "Wie heißen deine Kinder? Trenne mehrere Namen mit einem Komma. Avatar, Farbe und einen eigenen Home-Assistant-Benutzer legst du später bequem in der Karte fest.",
+        "data": {
+          "children": "Vornamen der Kinder"
+        },
+        "data_description": {
+          "children": "z. B. Lio, Mia"
+        }
+      },
+      "parents": {
+        "title": "Wer sind die Eltern? 🔐",
+        "description": "Administratoren sind automatisch Eltern. Wähle hier zusätzliche Benutzer, z. B. deinen Partner.\n\nDer **Eltern-PIN** öffnet den Elternbereich auf einem geteilten Kinder-Tablet. Ohne PIN kommen nur Eltern-Benutzer in den Elternbereich.",
+        "data": {
+          "parents": "Weitere Eltern",
+          "pin": "Eltern-PIN (4 bis 8 Ziffern, optional)"
+        }
+      },
+      "rules": {
+        "title": "Spielregeln ⚙️",
+        "description": "Die wichtigsten Regeln. Alles weitere findest du später in den Optionen oder im Elternbereich der Karte.",
+        "data": {
+          "starter_pack": "Beispiel-Aufgaben und Belohnungen anlegen",
+          "approval_required": "Erledigte Aufgaben müssen von Eltern bestätigt werden",
+          "shop_lock": "Shop erst öffnen, wenn alle Pflichtaufgaben erledigt sind",
+          "day_start": "Ein neuer Tag beginnt um",
+          "sidebar": "KidQuest in der Seitenleiste anzeigen"
+        },
+        "data_description": {
+          "starter_pack": "Fünf typische Aufgaben und vier Belohnungen, damit du sofort loslegen kannst. Du kannst sie bearbeiten oder löschen.",
+          "day_start": "Tägliche Aufgaben werden zu dieser Uhrzeit neu verteilt. Für Nachteulen z. B. 03:00.",
+          "sidebar": "Die schnellste Variante: Ohne ein Dashboard anzulegen, ist KidQuest sofort über die Seitenleiste erreichbar."
+        }
+      },
+      "finish": {
+        "title": "Fertig! 🎉",
+        "description": "Nach dem Absenden findest du **KidQuest in der Seitenleiste**. Melden sich Eltern an, sehen sie den Elternbereich. Ein verknüpftes Kind sieht nur seine eigene Ansicht.\n\nFür ein eigenes Dashboard (z. B. auf dem Kinder-Tablet) genügt diese eine Karte:\n\n```yaml\n{yaml}\n```\n\nDie Karte erkennt automatisch, wer davor sitzt. Eltern öffnen den Elternbereich jederzeit über das 🔒 oben rechts oder halten das Logo gedrückt."
+      }
+    },
+    "error": {
+      "pin_format": "Der PIN muss aus 4 bis 8 Ziffern bestehen.",
+      "duplicate_child": "Jeder Name darf nur einmal vorkommen."
+    },
+    "abort": {
+      "already_configured": "KidQuest ist bereits eingerichtet.",
+      "single_instance_allowed": "KidQuest ist bereits eingerichtet.",
+      "already_in_progress": "Die Einrichtung läuft bereits in einem anderen Fenster."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "KidQuest Optionen",
+        "description": "Kinder, Aufgaben und den Shop verwaltest du bequem direkt in der KidQuest-Karte. Hier findest du die Grundeinstellungen.",
+        "menu_options": {
+          "rules": "⚙️ Spielregeln & Darstellung",
+          "parents": "🔐 Eltern & PIN",
+          "notify": "📲 Benachrichtigungen",
+          "dashboard": "🧩 Dashboard-Code anzeigen"
+        }
+      },
+      "rules": {
+        "title": "Spielregeln & Darstellung",
+        "data": {
+          "currency_name": "Name der Währung",
+          "currency_icon": "Emoji der Währung",
+          "approval_required": "Eltern bestätigen erledigte Aufgaben",
+          "kid_undo": "Kinder dürfen „Erledigt“ zurücknehmen, solange es noch nicht bestätigt ist",
+          "shop_lock": "Shop sperren, bis alle Pflichtaufgaben erledigt sind",
+          "carry_over": "Unerledigte Aufgaben in den nächsten Tag mitnehmen",
+          "day_start": "Ein neuer Tag beginnt um",
+          "streak_days": "Serien-Bonus alle … Tage",
+          "streak_bonus": "Serien-Bonus (Punkte)",
+          "show_leaderboard": "Rangliste der Geschwister anzeigen",
+          "sounds": "Töne bei Erfolgen",
+          "confetti": "Konfetti-Animation",
+          "sidebar": "KidQuest in der Seitenleiste anzeigen"
+        },
+        "data_description": {
+          "carry_over": "Aus: Verpasste Aufgaben verfallen über Nacht (optional mit Punktabzug). An: Sie bleiben sichtbar und werden als überfällig markiert.",
+          "streak_days": "Wer an so vielen Tagen in Folge alle Aufgaben schafft, bekommt den Bonus. 0 schaltet den Bonus aus.",
+          "show_leaderboard": "Bei Geschwistern mit großem Altersunterschied besser ausschalten."
+        }
+      },
+      "parents": {
+        "title": "Eltern & PIN",
+        "description": "Administratoren sind immer Eltern. PIN gesetzt: {pin_state}\n\nLeer lassen, um den aktuellen PIN zu behalten.",
+        "data": {
+          "parents": "Weitere Eltern",
+          "pin": "Neuer Eltern-PIN (4 bis 8 Ziffern)",
+          "remove_pin": "PIN entfernen"
+        }
+      },
+      "notify": {
+        "title": "Benachrichtigungen",
+        "description": "Wähle die Handys der Eltern (Home-Assistant-App). Bei erledigten Aufgaben kannst du direkt aus der Benachrichtigung freigeben.",
+        "data": {
+          "notify_services": "Benachrichtigen über",
+          "notify_done": "Wenn eine Aufgabe auf Freigabe wartet",
+          "notify_purchase": "Wenn ein Kind im Shop etwas kauft"
+        }
+      },
+      "dashboard": {
+        "title": "Dashboard-Code",
+        "description": "Kopiere eine dieser Karten in ein Dashboard (Bearbeiten → Karte hinzufügen → ganz unten „Manuell“).\n\n```yaml\n{yaml}\n```\n\nTipp: Die erste Variante reicht fast immer. Sie erkennt Eltern und Kinder automatisch."
+      }
+    },
+    "error": {
+      "pin_format": "Der PIN muss aus 4 bis 8 Ziffern bestehen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "points": {
+        "name": "{child} Punkte"
+      },
+      "pending": {
+        "name": "Offene Freigaben"
+      }
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "KidQuest-Aktion fehlgeschlagen: {error}"
+    }
+  },
+  "services": {
+    "add_points": {
+      "name": "Punkte vergeben",
+      "description": "Gibt einem Kind Bonuspunkte oder zieht Punkte ab.",
+      "fields": {
+        "child": {
+          "name": "Kind",
+          "description": "Name des Kindes"
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Positiv für Bonus, negativ für Abzug"
+        },
+        "reason": {
+          "name": "Grund",
+          "description": "Erscheint im Verlauf"
+        }
+      }
+    },
+    "approve_all": {
+      "name": "Alle freigeben",
+      "description": "Bestätigt alle wartenden Aufgaben.",
+      "fields": {
+        "child": {
+          "name": "Kind",
+          "description": "Optional, nur dieses Kind"
+        }
+      }
+    },
+    "complete_task": {
+      "name": "Aufgabe erledigen",
+      "description": "Markiert eine offene Aufgabe als erledigt, z. B. per NFC-Tag am Zahnputzbecher.",
+      "fields": {
+        "child": {
+          "name": "Kind",
+          "description": "Name des Kindes"
+        },
+        "task": {
+          "name": "Aufgabe",
+          "description": "Titel der Aufgabe"
+        }
+      }
+    },
+    "add_task": {
+      "name": "Aufgabe anlegen",
+      "description": "Legt eine neue Aufgabe an.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Was soll erledigt werden?"
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Belohnung"
+        },
+        "icon": {
+          "name": "Emoji",
+          "description": "Symbol der Aufgabe"
+        },
+        "children": {
+          "name": "Kinder",
+          "description": "Namen; leer bedeutet alle Kinder"
+        },
+        "schedule": {
+          "name": "Wiederholung",
+          "description": "once, daily oder weekly"
+        },
+        "due_time": {
+          "name": "Fällig um",
+          "description": "Uhrzeit HH:MM"
+        }
+      }
+    },
+    "get_summary": {
+      "name": "Zusammenfassung abrufen",
+      "description": "Liefert Punkte und offene Aufgaben aller Kinder, z. B. für Sprachassistenten."
+    }
+  }
+}

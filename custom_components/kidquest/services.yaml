@@ -1,0 +1,72 @@
+add_points:
+  fields:
+    child:
+      required: true
+      example: Lio
+      selector:
+        text:
+    points:
+      required: true
+      example: 5
+      selector:
+        number:
+          min: -1000
+          max: 1000
+          mode: box
+    reason:
+      example: Beim Einkaufen geholfen
+      selector:
+        text:
+approve_all:
+  fields:
+    child:
+      example: Lio
+      selector:
+        text:
+complete_task:
+  fields:
+    child:
+      required: true
+      example: Lio
+      selector:
+        text:
+    task:
+      required: true
+      example: Zähne putzen
+      selector:
+        text:
+add_task:
+  fields:
+    title:
+      required: true
+      example: Müll rausbringen
+      selector:
+        text:
+    points:
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    icon:
+      default: "✅"
+      selector:
+        text:
+    children:
+      example: ["Lio"]
+      selector:
+        text:
+          multiple: true
+    schedule:
+      default: once
+      selector:
+        select:
+          options:
+            - once
+            - daily
+            - weekly
+    due_time:
+      selector:
+        time:
+get_summary:

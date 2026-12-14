@@ -1,0 +1,224 @@
+{
+  "title": "KidQuest",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Welcome to KidQuest 🛡️",
+        "description": "Four short steps and you're ready. First: what do your kids collect? You'll see this reward currency everywhere and can change it later.",
+        "data": {
+          "currency": "Currency",
+          "custom_name": "Custom currency: name",
+          "custom_icon": "Custom currency: emoji",
+          "restore": "Restore previous KidQuest data"
+        },
+        "data_description": {
+          "custom_name": "Only needed if you picked “Custom”, e.g. Tokens",
+          "custom_icon": "One emoji, e.g. 🍪",
+          "restore": "A backup from an earlier installation was found. Turn this on to bring back children, points, tasks and the shop."
+        }
+      },
+      "children": {
+        "title": "Who's playing? 👧🧒",
+        "description": "What are your children's names? Separate several names with a comma. Avatar, colour and an own Home Assistant user can be set later right in the card.",
+        "data": {
+          "children": "Children's first names"
+        },
+        "data_description": {
+          "children": "e.g. Lio, Mia"
+        }
+      },
+      "parents": {
+        "title": "Who are the parents? 🔐",
+        "description": "Administrators are always parents. Pick additional users here, for example your partner.\n\nThe **parent PIN** opens the parent area on a shared kids' tablet. Without a PIN only parent users can open it.",
+        "data": {
+          "parents": "Additional parents",
+          "pin": "Parent PIN (4 to 8 digits, optional)"
+        }
+      },
+      "rules": {
+        "title": "House rules ⚙️",
+        "description": "The most important rules. Everything else lives in the options or the card's parent area.",
+        "data": {
+          "starter_pack": "Create example tasks and rewards",
+          "approval_required": "Parents must approve completed tasks",
+          "shop_lock": "Only open the shop once all required tasks are done",
+          "day_start": "A new day starts at",
+          "sidebar": "Show KidQuest in the sidebar"
+        },
+        "data_description": {
+          "starter_pack": "Five typical tasks and four rewards so you can start right away. Edit or delete them any time.",
+          "day_start": "Daily tasks are handed out again at this time. Night owls might prefer 03:00.",
+          "sidebar": "Fastest option: KidQuest is reachable from the sidebar without creating a dashboard."
+        }
+      },
+      "finish": {
+        "title": "All set! 🎉",
+        "description": "After submitting you'll find **KidQuest in the sidebar**. Parents see the parent area, a linked child only sees their own view.\n\nFor your own dashboard (e.g. the kids' tablet) this single card is all you need:\n\n```yaml\n{yaml}\n```\n\nThe card detects who is using it. Parents can open the parent area any time with the 🔒 in the top corner or by long-pressing the logo."
+      }
+    },
+    "error": {
+      "pin_format": "The PIN must be 4 to 8 digits.",
+      "duplicate_child": "Each name may only appear once."
+    },
+    "abort": {
+      "already_configured": "KidQuest is already set up.",
+      "single_instance_allowed": "KidQuest is already set up.",
+      "already_in_progress": "Setup is already running in another window."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "KidQuest options",
+        "description": "Children, tasks and the shop are managed right in the KidQuest card. Here you find the basic settings.",
+        "menu_options": {
+          "rules": "⚙️ Rules & appearance",
+          "parents": "🔐 Parents & PIN",
+          "notify": "📲 Notifications",
+          "dashboard": "🧩 Show dashboard code"
+        }
+      },
+      "rules": {
+        "title": "Rules & appearance",
+        "data": {
+          "currency_name": "Currency name",
+          "currency_icon": "Currency emoji",
+          "approval_required": "Parents approve completed tasks",
+          "kid_undo": "Kids may undo “done” while it is not approved yet",
+          "shop_lock": "Lock the shop until all required tasks are done",
+          "carry_over": "Carry unfinished tasks into the next day",
+          "day_start": "A new day starts at",
+          "streak_days": "Streak bonus every … days",
+          "streak_bonus": "Streak bonus (points)",
+          "show_leaderboard": "Show the sibling leaderboard",
+          "sounds": "Sounds on success",
+          "confetti": "Confetti animation",
+          "sidebar": "Show KidQuest in the sidebar"
+        },
+        "data_description": {
+          "carry_over": "Off: missed tasks expire overnight (optionally with a penalty). On: they stay visible and are marked overdue.",
+          "streak_days": "Finishing all tasks on this many days in a row earns the bonus. 0 turns it off.",
+          "show_leaderboard": "Consider turning this off for siblings with a big age gap."
+        }
+      },
+      "parents": {
+        "title": "Parents & PIN",
+        "description": "Administrators are always parents. PIN set: {pin_state}\n\nLeave empty to keep the current PIN.",
+        "data": {
+          "parents": "Additional parents",
+          "pin": "New parent PIN (4 to 8 digits)",
+          "remove_pin": "Remove PIN"
+        }
+      },
+      "notify": {
+        "title": "Notifications",
+        "description": "Pick the parents' phones (Home Assistant app). Waiting tasks can be approved right from the notification.",
+        "data": {
+          "notify_services": "Notify via",
+          "notify_done": "When a task waits for approval",
+          "notify_purchase": "When a child buys something in the shop"
+        }
+      },
+      "dashboard": {
+        "title": "Dashboard code",
+        "description": "Paste one of these cards into a dashboard (Edit → Add card → “Manual” at the very bottom).\n\n```yaml\n{yaml}\n```\n\nTip: the first one is almost always enough. It detects parents and kids automatically."
+      }
+    },
+    "error": {
+      "pin_format": "The PIN must be 4 to 8 digits."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "points": {
+        "name": "{child} points"
+      },
+      "pending": {
+        "name": "Pending approvals"
+      }
+    }
+  },
+  "exceptions": {
+    "action_failed": {
+      "message": "KidQuest action failed: {error}"
+    }
+  },
+  "services": {
+    "add_points": {
+      "name": "Give points",
+      "description": "Gives a child bonus points or deducts points.",
+      "fields": {
+        "child": {
+          "name": "Child",
+          "description": "Name of the child"
+        },
+        "points": {
+          "name": "Points",
+          "description": "Positive for a bonus, negative for a deduction"
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Shown in the history"
+        }
+      }
+    },
+    "approve_all": {
+      "name": "Approve all",
+      "description": "Approves every waiting task.",
+      "fields": {
+        "child": {
+          "name": "Child",
+          "description": "Optional, only this child"
+        }
+      }
+    },
+    "complete_task": {
+      "name": "Complete task",
+      "description": "Marks an open task as done, e.g. from an NFC tag on the toothbrush cup.",
+      "fields": {
+        "child": {
+          "name": "Child",
+          "description": "Name of the child"
+        },
+        "task": {
+          "name": "Task",
+          "description": "Task title"
+        }
+      }
+    },
+    "add_task": {
+      "name": "Add task",
+      "description": "Creates a new task.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "What needs to be done?"
+        },
+        "points": {
+          "name": "Points",
+          "description": "Reward"
+        },
+        "icon": {
+          "name": "Emoji",
+          "description": "Task symbol"
+        },
+        "children": {
+          "name": "Children",
+          "description": "Names; empty means all children"
+        },
+        "schedule": {
+          "name": "Repeat",
+          "description": "once, daily or weekly"
+        },
+        "due_time": {
+          "name": "Due at",
+          "description": "Time HH:MM"
+        }
+      }
+    },
+    "get_summary": {
+      "name": "Get summary",
+      "description": "Returns points and open tasks of all children, e.g. for voice assistants."
+    }
+  }
+}

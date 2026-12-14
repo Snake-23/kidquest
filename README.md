@@ -1,0 +1,237 @@
+<p align="center"><img src="custom_components/kidquest/brand/logo@2x.png" alt="KidQuest" height="96"></p>
+
+<p align="center"><b>Aufgaben, Sterne und Belohnungen für die ganze Familie, direkt in Home Assistant.</b><br>
+Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below</a></p>
+
+<p align="center">
+<img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS">
+<img src="https://img.shields.io/badge/Home%20Assistant-2024.8%2B-18bcf2" alt="HA">
+<img src="https://img.shields.io/badge/Sprache-DE%20%7C%20EN-8b5cf6" alt="DE EN">
+</p>
+
+![Kinderansicht](docs/kid-tasks.png)
+
+## Was kann KidQuest?
+
+- **Eine Karte für alles.** Die Karte erkennt, wer davor sitzt: Eltern sehen die Familienübersicht mit Elternbereich, ein Kind mit eigenem Benutzer sieht nur seine eigenen Aufgaben.
+- **Sofort in der Seitenleiste.** Nach der Einrichtung steht KidQuest ohne eine einzige Zeile YAML in der Seitenleiste.
+- **Elternbereich in einer Sekunde.** Über das 🔒 oben rechts oder durch langes Drücken auf Logo bzw. Avatar. Auf dem Kinder-Tablet schützt ein Eltern-PIN, die Prüfung passiert auf dem Server.
+- **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, nach Tageszeit sortiert, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben.
+- **Serien-Bonus 🔥** für mehrere Tage am Stück, Wochen-Rangliste für Geschwister, Konfetti und Töne beim Abhaken.
+- **Schöner Shop** mit eigenen Fotos. Bilder werden vor dem Hochladen verkleinert und **nie abgeschnitten**: Das ganze Bild ist zu sehen, der Rand wird mit einer unscharfen Version des Bildes gefüllt. Bestand, Sichtbarkeit pro Kind und Übergabe-Liste inklusive.
+- **Push-Benachrichtigungen** mit Freigeben-Knopf direkt aufs Handy.
+- **Dashboard-Code auf Knopfdruck** im Elternbereich, auch als komplettes Dashboard mit eigener Ansicht pro Kind.
+- **Sensoren und Aktionen** für eigene Automationen, z. B. ein NFC-Tag am Zahnputzbecher.
+
+| Shop | Elternbereich | Belohnung bearbeiten |
+|---|---|---|
+| ![Shop](docs/kid-shop.png) | ![Eltern](docs/parent-overview.png) | ![Editor](docs/reward-editor.png) |
+
+---
+
+## Installation
+
+### Variante A: über HACS (empfohlen)
+
+1. Öffne in Home Assistant **HACS**.
+2. Tippe oben rechts auf die drei Punkte **⋮** und wähle **Benutzerdefinierte Repositories**.
+3. Trage bei **Repository** `https://github.com/Snake-23/kidquest` ein, wähle als **Typ** `Integration` und tippe auf **Hinzufügen**.
+4. Suche in HACS nach **KidQuest**, öffne es und tippe unten rechts auf **Herunterladen**.
+5. Starte Home Assistant neu: **Einstellungen → System → oben rechts ⏻ → Home Assistant neu starten**.
+
+### Variante B: von Hand
+
+1. Lade dieses Repository als ZIP herunter und entpacke es.
+2. Kopiere den Ordner `custom_components/kidquest` in den Ordner `config/custom_components/` deiner Home-Assistant-Installation (z. B. mit dem Add-on *File editor* oder *Samba*). Danach gibt es den Pfad `config/custom_components/kidquest/manifest.json`.
+3. Starte Home Assistant neu.
+
+> Eine eigene Ressource für die Karte musst du **nicht** anlegen. Die Integration lädt die Karte selbst.
+
+---
+
+## Einrichtung (4 kurze Schritte)
+
+1. **Einstellungen → Geräte & Dienste → Integration hinzufügen** (unten rechts) → nach **KidQuest** suchen.
+2. **Währung wählen:** Sterne, Münzen, Diamanten … oder etwas Eigenes.
+3. **Kinder eintragen:** ein Vorname pro Feld. Avatar und Farbe kannst du später in der Karte ändern.
+4. **Eltern & PIN:** Admins sind automatisch Eltern. Wähle hier weitere Eltern (z. B. deine Partnerin) und vergib einen **Eltern-PIN** (4 bis 8 Ziffern). Der PIN wird für das gemeinsame Kinder-Tablet gebraucht.
+5. **Spielregeln:** Lass „Beispiel-Aufgaben und Belohnungen anlegen“ an, dann ist sofort alles mit Leben gefüllt.
+
+Fertig. In der Seitenleiste erscheint **KidQuest** 🛡️.
+
+---
+
+## Loslegen
+
+### Der schnellste Weg: die Seitenleiste
+Tippe in der Seitenleiste auf **KidQuest**. Als Elternteil siehst du alle Kinder. Ein Tipp auf ein Kind öffnet dessen Ansicht, das 🔒 oben rechts öffnet den Elternbereich. Die Zahl am Schloss zeigt, wie viele Aufgaben auf deine Freigabe warten.
+
+### Auf einem eigenen Dashboard
+Dashboard öffnen → **✏️ Bearbeiten** → **Karte hinzufügen** → nach **KidQuest** suchen. Oder ganz unten **Manuell** wählen und einfügen:
+
+```yaml
+type: custom:kidquest-card
+```
+
+Mehr braucht es nicht. Im Elternbereich unter **Dashboard** findest du weitere fertige Varianten mit Kopieren-Knopf:
+
+| Variante | YAML | Wofür |
+|---|---|---|
+| Automatisch | `type: custom:kidquest-card` | erkennt Eltern und Kinder selbst |
+| Ein Kind | `mode: kid` + `child: Lio` | Tablet im Kinderzimmer |
+| Eltern-Cockpit | `mode: parent` | Freigaben und Punkte |
+| Familien-Wand | `mode: family` | alle Kinder nebeneinander, z. B. Wandtablet |
+
+Zusätzlich gibt es dort ein **komplettes Dashboard** (Familie, eine Ansicht pro Kind, Eltern) zum Einfügen in den Rohkonfigurationseditor eines neuen Dashboards.
+
+### Damit ein Kind nur seine eigene Ansicht sieht
+1. **Einstellungen → Personen → Person hinzufügen**, Name z. B. „Lio“, **Darf sich anmelden** einschalten, Benutzername und Passwort vergeben. **Kein** Administrator.
+2. In KidQuest **Elternbereich → Kinder → Lio** öffnen und unter **Eigener HA-Benutzer** den neuen Benutzer wählen.
+3. Auf Lios Tablet mit diesem Benutzer anmelden. Lio sieht jetzt nur noch seine Aufgaben, seinen Shop und seine Erfolge.
+
+### Gemeinsames Tablet für mehrere Kinder
+Melde das Tablet mit einem normalen Benutzer an (nicht verknüpft, kein Admin). Die Karte zeigt dann **„Wer bist du?“** mit allen Kindern. Eltern kommen über 🔒 oder langes Drücken auf das Logo und den PIN in den Elternbereich. Nach 5 Minuten ohne Bedienung sperrt sich der Elternbereich wieder.
+
+---
+
+## Kartenoptionen
+
+Alles lässt sich auch im visuellen Karteneditor einstellen.
+
+| Option | Werte | Standard |
+|---|---|---|
+| `mode` | `auto`, `kid`, `parent`, `family` | `auto` |
+| `child` | Name oder ID des Kindes (nur bei `mode: kid`) | erstes Kind |
+| `theme` | `dark` (Aurora), `light`, `auto` | `dark` |
+| `language` | `auto`, `de`, `en` | `auto` |
+| `parent_button` | Schloss-Knopf anzeigen (`false` = nur langes Drücken aufs Logo) | `true` |
+
+---
+
+## Einstellungen
+
+Die meisten Einstellungen findest du bequem im **Elternbereich → Einstellungen**. Die Grundeinstellungen gibt es zusätzlich unter **Einstellungen → Geräte & Dienste → KidQuest → Konfigurieren**.
+
+| Einstellung | Was sie bewirkt |
+|---|---|
+| Eltern bestätigen Aufgaben | Aus: Punkte gibt es sofort. An: Aufgabe wartet auf Freigabe. Pro Aufgabe überschreibbar. |
+| Kinder dürfen zurücknehmen | Ein Kind kann ein versehentliches „Erledigt“ zurücknehmen, solange es noch nicht bestätigt ist. |
+| Shop-Sperre | Der Shop öffnet erst, wenn alle Pflichtaufgaben des Tages erledigt sind. |
+| Unerledigtes mitnehmen | Verpasste Aufgaben bleiben als „überfällig“ stehen, statt über Nacht zu verfallen. |
+| Neuer Tag beginnt um | Uhrzeit, zu der tägliche Aufgaben neu verteilt werden (z. B. 03:00). |
+| Serien-Bonus | Bonuspunkte, wenn an X Tagen in Folge alles geschafft wurde. |
+| Rangliste | Wochen-Rangliste der Geschwister anzeigen oder ausblenden. |
+| Töne, Konfetti | Belohnungseffekte beim Abhaken. |
+| Seitenleiste | KidQuest-Eintrag in der Seitenleiste ein- oder ausblenden. |
+| Eltern & PIN | weitere Eltern-Benutzer und den PIN für das Kinder-Tablet. |
+| Benachrichtigungen | Handys der Eltern, die bei wartenden Aufgaben und Käufen benachrichtigt werden. |
+
+### Aufgaben-Optionen
+Symbol, Titel, Beschreibung, Punkte, für welche Kinder, Wiederholung (einmalig, täglich, Wochentage, wöchentlich, monatlich am Tag X), Tageszeit (morgens, mittags, abends), **Fällig um**, **Wie oft pro Tag** (z. B. Spülmaschine 2×), **Pflichtaufgabe**, **Freigabe** (Standard, immer, nie), **Abzug, wenn verpasst** und **Aktiv**.
+
+### Belohnungen und Bilder
+Name, Beschreibung, Preis, Emoji oder **eigenes Foto**, Hintergrundfarbe, **Bestand**, **für welche Kinder sichtbar**, **muss übergeben werden** (landet dann in der Übergabe-Liste der Eltern) und aktiv. Fotos werden im Browser auf höchstens 1200 px verkleinert und auf deinem Home Assistant unter `config/kidquest_images/` gespeichert. Mit **Ganzes Bild** ist immer das komplette Foto zu sehen, **Ausfüllen** füllt die Kachel randlos.
+
+---
+
+## Benachrichtigungen aufs Handy
+
+1. Die **Home Assistant Companion App** muss auf dem Handy eingerichtet sein.
+2. **Elternbereich → Einstellungen → Benachrichtigungen** und dein Handy antippen.
+3. Wenn ein Kind eine Aufgabe erledigt, kommt eine Nachricht mit den Knöpfen **✅ Freigeben** und **↩️ Nochmal**.
+
+---
+
+## Für Automationen
+
+**Sensoren**
+- `sensor.kidquest_<name>_punkte` mit Punktestand. Attribute: `open_tasks`, `pending_tasks`, `done_today`, `streak`, `best_streak`, `open_required` …
+- `sensor.kidquest_offene_freigaben`: wartende Freigaben plus offene Übergaben.
+
+**Aktionen** (Entwicklerwerkzeuge → Aktionen → „kidquest“)
+
+```yaml
+# NFC-Tag am Zahnputzbecher
+action: kidquest.complete_task
+data:
+  child: Lio
+  task: Zähne putzen
+
+# Bonus fürs Helfen
+action: kidquest.add_points
+data:
+  child: Lio
+  points: 5
+  reason: Beim Einkaufen geholfen
+
+# Neue einmalige Aufgabe, z. B. per Sprachassistent
+action: kidquest.add_task
+data:
+  title: Müll rausbringen
+  points: 3
+  icon: "🗑️"
+  children: [Lio]
+
+# Alles freigeben
+action: kidquest.approve_all
+
+# Zusammenfassung für Sprachausgabe
+action: kidquest.get_summary
+response_variable: kq
+```
+
+Beispiel: Abends um 19 Uhr eine Erinnerung, wenn Lio noch Pflichtaufgaben offen hat.
+
+```yaml
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.kidquest_lio_punkte
+    attribute: open_required
+    above: 0
+actions:
+  - action: notify.mobile_app_lio_tablet
+    data:
+      message: "Du hast noch {{ state_attr('sensor.kidquest_lio_punkte', 'open_required') }} Aufgabe(n) offen 💪"
+```
+
+---
+
+## Problemlösung
+
+| Problem | Lösung |
+|---|---|
+| „Konfigurationsfehler: Custom element doesn't exist: kidquest-card“ | Home Assistant einmal neu starten und die Seite mit Strg+F5 neu laden. In der Companion App: **Einstellungen → Companion App → Fehlerbehebung → Frontend-Cache zurücksetzen**. |
+| KidQuest fehlt in der Seitenleiste | Elternbereich → Einstellungen → „In der Seitenleiste anzeigen“ einschalten. Ein Benutzer kann den Eintrag auch über sein Profil ausgeblendet haben. |
+| Elternbereich fragt nach PIN, obwohl ich Elternteil bin | Dein Benutzer ist kein Admin und steht nicht in der Eltern-Liste. Integration → Konfigurieren → Eltern & PIN. |
+| PIN vergessen | Ein Admin kann unter Integration → Konfigurieren → Eltern & PIN einen neuen PIN setzen. |
+| Bild wird nicht angezeigt | Unterstützt werden JPG, PNG, WebP und GIF bis 3 MB (nach dem Verkleinern). |
+
+## Aktualisieren und Entfernen
+
+- **Update:** HACS zeigt neue Versionen automatisch an. Herunterladen, neu starten, fertig.
+- **Entfernen:** Integration löschen, dann in HACS entfernen. KidQuest legt beim Löschen eine Sicherung an. Richtest du KidQuest später neu ein, bietet der Assistent an, Kinder, Punkte, Aufgaben und Shop wiederherzustellen.
+
+## Entwicklung
+
+Die Karte besteht aus den Dateien in `src/`. `./build.sh` setzt sie zu `custom_components/kidquest/www/kidquest-card.js` zusammen. Tests: `pip install pytest-homeassistant-custom-component && pytest`.
+
+Inspiriert von [Chores4Kids](https://github.com/qlerup/chores4kids), komplett neu geschrieben.
+
+---
+
+<a id="english"></a>
+## 🇬🇧 English
+
+**KidQuest** turns chores into quests: kids tick off tasks, collect stars and spend them in a reward shop, parents approve with one tap.
+
+**Install with HACS:** HACS → ⋮ → *Custom repositories* → `https://github.com/Snake-23/kidquest`, type *Integration* → download **KidQuest** → restart Home Assistant.
+**Set up:** Settings → Devices & services → Add integration → **KidQuest**. Four short steps: currency, children, parents & PIN, house rules (keep “Create example tasks and rewards” on).
+
+Afterwards **KidQuest appears in the sidebar**. For a dashboard, the single card `type: custom:kidquest-card` is enough. It detects parents and kids automatically. Parents open the parent area via the 🔒 or a long press on the logo; on a shared kids' tablet the parent PIN is checked server side. Link a child to its own Home Assistant user (Parent area → Kids) and that user only ever sees their own view. The *Dashboard* tab in the parent area generates ready-to-paste YAML, including a complete multi-view dashboard.
+
+Everything (card, setup wizard, options, notifications, services) is available in English and German and follows your Home Assistant language, or set `language: en` on the card.
+
+License: MIT
