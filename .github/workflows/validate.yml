@@ -25,4 +25,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pytest-homeassistant-custom-component
+      - name: Install the matching HA frontend
+        run: |
+          REQ=$(python -c "import json,homeassistant,os;print(json.load(open(os.path.join(os.path.dirname(homeassistant.__file__),'components/frontend/manifest.json')))['requirements'][0])")
+          pip install "$REQ"
       - run: pytest -q
