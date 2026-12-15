@@ -284,6 +284,11 @@ License: MIT
 
 ## Changelog
 
+**1.3.1**
+- Aufgaben vom Vortag werden dem Kind nicht mehr angezeigt und zählen nicht mehr beim Tagesfortschritt mit, außer „Unerledigtes in den nächsten Tag mitnehmen“ ist eingeschaltet
+- Abgehakte Aufgaben vom Vortag, die noch auf Freigabe warten, sehen die Eltern mit Datum („von Mo., 14.12.“)
+- Wird „Unerledigtes mitnehmen“ ausgeschaltet, verschwinden alte offene Aufgaben sofort
+
 **1.3.0**
 - Pro Aufgabe festlegen, ob sie für die Serie zählt, für Kinder mit 🔥 und Serien-Balken sichtbar
 - Freigabe durch Eltern pro Aufgabe einfach an oder aus

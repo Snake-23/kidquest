@@ -1,5 +1,5 @@
 /* KidQuest card – https://github.com/Snake-23/kidquest */
-const KQ_VERSION = "1.3.0";
+const KQ_VERSION = "1.3.1";
 
 const KQ_I18N = {
   de: {
@@ -124,7 +124,7 @@ const KQ_I18N = {
     level_ph: "z. B. Ohne Erinnerung", level_add: "Stufe hinzufügen", e_levels_required: "Bitte lege mindestens eine Stufe mit Namen an.",
     anim_bounce: "Hüpfen", anim_swing: "Pendeln", anim_shake: "Zittern", anim_jelly: "Wabbeln", anim_tada: "Tadaa", anim_heartbeat: "Herzschlag",
     anim_zoom: "Zoomen", anim_flip: "Wenden", anim_rocket: "Abheben", anim_glow: "Leuchten", anim_shine: "Glanz", anim_rainbow: "Regenbogen",
-    or: "oder", avatar_anim: "Avatar-Animation",
+    or: "oder", from_day: "von {d}", avatar_anim: "Avatar-Animation",
     dm_title: "Wie bekommt das Kind die Belohnung?", dm_pickup: "Abholen", dm_bring: "Wird gebracht", dm_appointment: "Termin ausmachen", dm_instant: "Sofort gültig", dm_auto: "Automatisch über Home Assistant",
     dm_short_pickup: "Abholen", dm_short_bring: "Wird gebracht", dm_short_appointment: "Termin", dm_short_instant: "Sofort",
     dm_giver: "Wer übergibt?", dm_note: "Hinweis für das Kind (optional)", dm_preview: "So erfährt es das Kind:",
@@ -263,7 +263,7 @@ const KQ_I18N = {
     level_ph: "e.g. Without a reminder", level_add: "Add level", e_levels_required: "Please add at least one named level.",
     anim_bounce: "Bounce", anim_swing: "Swing", anim_shake: "Shake", anim_jelly: "Jelly", anim_tada: "Tada", anim_heartbeat: "Heartbeat",
     anim_zoom: "Zoom", anim_flip: "Flip", anim_rocket: "Lift off", anim_glow: "Glow", anim_shine: "Shine", anim_rainbow: "Rainbow",
-    or: "or", avatar_anim: "Avatar animation",
+    or: "or", from_day: "from {d}", avatar_anim: "Avatar animation",
     dm_title: "How does the child get the reward?", dm_pickup: "Pick up", dm_bring: "Brought over", dm_appointment: "Arrange a date", dm_instant: "Valid instantly", dm_auto: "Automatically via Home Assistant",
     dm_short_pickup: "Pick up", dm_short_bring: "Brought", dm_short_appointment: "Date", dm_short_instant: "Instant",
     dm_giver: "Who hands it over?", dm_note: "Note for the child (optional)", dm_preview: "What the child will read:",

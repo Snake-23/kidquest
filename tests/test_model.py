@@ -209,3 +209,25 @@ def test_streak_tasks_delivery_modes_and_parents():
     assert kid["avatar_anim"] == "bounce"
     t = m.add_task({"title": "Frei", "approval": False})
     assert t["approval"] == "no"
+
+
+def test_no_carry_over_by_default():
+    m, clock = make()
+    kid = m.add_child("Lio")
+    m.add_task({"title": "Zähne", "schedule": "daily"})
+    m.add_task({"title": "Bett", "schedule": "daily"})
+    first, second = [i for i in m.data["instances"]]
+    m.complete(first["id"])  # waits for approval over night
+    clock.dt += timedelta(days=1)
+    m.rollover()
+    today = m.today().isoformat()
+    opens = [i for i in m.data["instances"] if i["status"] == "open"]
+    assert all(i["date"] == today for i in opens)  # yesterday's open quest is gone
+    assert first["status"] == "pending"  # parents can still approve it
+    # carry over on: old open quests stay, switching it off removes them at once
+    m.update_settings({"carry_over": True})
+    clock.dt += timedelta(days=1)
+    m.rollover()
+    assert any(i.get("overdue") for i in m.data["instances"])
+    m.update_settings({"carry_over": False})
+    assert not any(i["status"] == "open" and i["valid_until"] < m.today().isoformat() for i in m.data["instances"])

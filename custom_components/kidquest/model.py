@@ -955,7 +955,19 @@ class KidQuestModel:
             if conv is None:
                 continue
             self.settings[key] = conv(value)
+        if "carry_over" in (changes or {}) and not self.settings.get("carry_over"):
+            self.drop_expired()
         return self.settings
+
+    def drop_expired(self) -> int:
+        """Remove open quests whose day is over (used when carry-over gets switched off)."""
+        today = self.today().isoformat()
+        before = len(self.data["instances"])
+        self.data["instances"] = [
+            i for i in self.data["instances"]
+            if not (i["status"] == "open" and i.get("valid_until") and i["valid_until"] < today)
+        ]
+        return before - len(self.data["instances"])
 
     def set_pin(self, pin: str | None) -> None:
         pin = str(pin or "").strip()

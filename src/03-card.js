@@ -88,6 +88,11 @@ class KidQuestCard extends HTMLElement {
     if (th === "auto") return this._hass?.themes?.darkMode === false ? "light" : "dark";
     return th === "light" ? "light" : "dark";
   }
+  _shortDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString(this._lang === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "numeric" });
+  }
   _ago(iso) {
     if (!iso) return "";
     const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -288,7 +293,12 @@ class KidQuestCard extends HTMLElement {
     const today = d.today;
     return d.instances.filter((i) => {
       if (i.child_id !== kid.id) return false;
-      if (i.status !== "done") return (i.date || today) <= today;
+      if (i.status !== "done") {
+        // Yesterday's quests only stay visible when "carry over" is switched on.
+        const expired = !!(i.valid_until && i.valid_until < today);
+        if (expired && !(i.overdue && this._s.carry_over)) return false;
+        return (i.date || today) <= today;
+      }
       const appr = (i.approved_at || "").slice(0, 10);
       if (appr === today) return true;
       return !!(i.valid_until && i.valid_until >= today && (i.date || today) <= today && i.valid_until !== i.date);
@@ -570,7 +580,7 @@ class KidQuestCard extends HTMLElement {
       const k = this._kid(i.child_id) || {};
       const t = this._task(i.task_id) || { title: "?", icon: "❔" };
       return `<div class="prow"><div class="pa" style="--c:${kqEsc(k.color)}">${kqEsc(k.avatar)}</div>
-        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${this._rating(t) !== "none" ? " · 🏅 " + this.t("rating_short") : ""}</small></div>
+        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${i.valid_until && i.valid_until < this._data.today ? `<span class="old">${this.t("from_day", { d: this._shortDate(i.date) })}</span> · ` : ""}${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${this._rating(t) !== "none" ? " · 🏅 " + this.t("rating_short") : ""}</small></div>
         <div class="acts"><button class="sq no" data-act="reject" data-id="${i.id}" title="${this.t("reject")}">${this._icon("undo")}</button><button class="sq ok" data-act="approve" data-id="${i.id}" title="${this.t("approve")}">${this._icon("check")}</button></div></div>`;
     }).join("") : `<p class="sub" style="font-weight:700;margin:0">${this.t("nothing_pending")}</p>`;
     left += `</div>`;

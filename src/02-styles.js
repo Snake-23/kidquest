@@ -497,5 +497,6 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
 .note{display:block;margin-top:4px;color:var(--kq-sub);font-weight:700}
 .cele p .note{margin-top:8px}
 .pnames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prow .pt .old{color:var(--kq-warn);font-weight:850}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `;

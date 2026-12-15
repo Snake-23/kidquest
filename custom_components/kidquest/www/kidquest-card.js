@@ -267,7 +267,7 @@ const kqEmojiSearch = (q, limit = 60) => {
   return [...new Set(scored.map((x) => x[1]))].slice(0, limit);
 };
 /* KidQuest card – https://github.com/Snake-23/kidquest */
-const KQ_VERSION = "1.3.0";
+const KQ_VERSION = "1.3.1";
 
 const KQ_I18N = {
   de: {
@@ -392,7 +392,7 @@ const KQ_I18N = {
     level_ph: "z. B. Ohne Erinnerung", level_add: "Stufe hinzufügen", e_levels_required: "Bitte lege mindestens eine Stufe mit Namen an.",
     anim_bounce: "Hüpfen", anim_swing: "Pendeln", anim_shake: "Zittern", anim_jelly: "Wabbeln", anim_tada: "Tadaa", anim_heartbeat: "Herzschlag",
     anim_zoom: "Zoomen", anim_flip: "Wenden", anim_rocket: "Abheben", anim_glow: "Leuchten", anim_shine: "Glanz", anim_rainbow: "Regenbogen",
-    or: "oder", avatar_anim: "Avatar-Animation",
+    or: "oder", from_day: "von {d}", avatar_anim: "Avatar-Animation",
     dm_title: "Wie bekommt das Kind die Belohnung?", dm_pickup: "Abholen", dm_bring: "Wird gebracht", dm_appointment: "Termin ausmachen", dm_instant: "Sofort gültig", dm_auto: "Automatisch über Home Assistant",
     dm_short_pickup: "Abholen", dm_short_bring: "Wird gebracht", dm_short_appointment: "Termin", dm_short_instant: "Sofort",
     dm_giver: "Wer übergibt?", dm_note: "Hinweis für das Kind (optional)", dm_preview: "So erfährt es das Kind:",
@@ -531,7 +531,7 @@ const KQ_I18N = {
     level_ph: "e.g. Without a reminder", level_add: "Add level", e_levels_required: "Please add at least one named level.",
     anim_bounce: "Bounce", anim_swing: "Swing", anim_shake: "Shake", anim_jelly: "Jelly", anim_tada: "Tada", anim_heartbeat: "Heartbeat",
     anim_zoom: "Zoom", anim_flip: "Flip", anim_rocket: "Lift off", anim_glow: "Glow", anim_shine: "Shine", anim_rainbow: "Rainbow",
-    or: "or", avatar_anim: "Avatar animation",
+    or: "or", from_day: "from {d}", avatar_anim: "Avatar animation",
     dm_title: "How does the child get the reward?", dm_pickup: "Pick up", dm_bring: "Brought over", dm_appointment: "Arrange a date", dm_instant: "Valid instantly", dm_auto: "Automatically via Home Assistant",
     dm_short_pickup: "Pick up", dm_short_bring: "Brought", dm_short_appointment: "Date", dm_short_instant: "Instant",
     dm_giver: "Who hands it over?", dm_note: "Note for the child (optional)", dm_preview: "What the child will read:",
@@ -1089,6 +1089,7 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
 .note{display:block;margin-top:4px;color:var(--kq-sub);font-weight:700}
 .cele p .note{margin-top:8px}
 .pnames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prow .pt .old{color:var(--kq-warn);font-weight:850}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `;
 class KidQuestCard extends HTMLElement {
@@ -1180,6 +1181,11 @@ class KidQuestCard extends HTMLElement {
     const th = this._config.theme || "dark";
     if (th === "auto") return this._hass?.themes?.darkMode === false ? "light" : "dark";
     return th === "light" ? "light" : "dark";
+  }
+  _shortDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString(this._lang === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "numeric" });
   }
   _ago(iso) {
     if (!iso) return "";
@@ -1381,7 +1387,12 @@ class KidQuestCard extends HTMLElement {
     const today = d.today;
     return d.instances.filter((i) => {
       if (i.child_id !== kid.id) return false;
-      if (i.status !== "done") return (i.date || today) <= today;
+      if (i.status !== "done") {
+        // Yesterday's quests only stay visible when "carry over" is switched on.
+        const expired = !!(i.valid_until && i.valid_until < today);
+        if (expired && !(i.overdue && this._s.carry_over)) return false;
+        return (i.date || today) <= today;
+      }
       const appr = (i.approved_at || "").slice(0, 10);
       if (appr === today) return true;
       return !!(i.valid_until && i.valid_until >= today && (i.date || today) <= today && i.valid_until !== i.date);
@@ -1663,7 +1674,7 @@ class KidQuestCard extends HTMLElement {
       const k = this._kid(i.child_id) || {};
       const t = this._task(i.task_id) || { title: "?", icon: "❔" };
       return `<div class="prow"><div class="pa" style="--c:${kqEsc(k.color)}">${kqEsc(k.avatar)}</div>
-        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${this._rating(t) !== "none" ? " · 🏅 " + this.t("rating_short") : ""}</small></div>
+        <div class="pt"><b>${this._iconInline(t.icon)}${kqEsc(t.title)}</b><small>${kqEsc(k.name)} · ${i.valid_until && i.valid_until < this._data.today ? `<span class="old">${this.t("from_day", { d: this._shortDate(i.date) })}</span> · ` : ""}${this._ago(i.completed_at)} · +${i.points} ${kqEsc(this._cur)}${this._rating(t) !== "none" ? " · 🏅 " + this.t("rating_short") : ""}</small></div>
         <div class="acts"><button class="sq no" data-act="reject" data-id="${i.id}" title="${this.t("reject")}">${this._icon("undo")}</button><button class="sq ok" data-act="approve" data-id="${i.id}" title="${this.t("approve")}">${this._icon("check")}</button></div></div>`;
     }).join("") : `<p class="sub" style="font-weight:700;margin:0">${this.t("nothing_pending")}</p>`;
     left += `</div>`;
