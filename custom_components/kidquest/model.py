@@ -106,6 +106,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "notify_persistent": True,
     "parent_title": "",
     "parent_names": [],
+    "slot_windows": True,
+    "morning_end": "12:00",
+    "evening_start": "17:00",
     "notify_done": True,
     "notify_purchase": True,
     "sidebar": True,
@@ -408,6 +411,8 @@ class KidQuestModel:
             task["penalty"] = _int(raw.get("penalty", 0), 0, 0, 10000)
         if "per_day" in raw or base is None:
             task["per_day"] = _int(raw.get("per_day", 1), 1, 1, 10)
+        if "cooldown" in raw or base is None:
+            task["cooldown"] = _int(raw.get("cooldown", 0), 0, 0, 1440)
         if "active" in raw or base is None:
             task["active"] = bool(raw.get("active", True))
         return task
@@ -553,6 +558,8 @@ class KidQuestModel:
         inst = self.instance(inst_id)
         if inst["status"] != "open":
             raise KidQuestError("already_done")
+        if inst.get("available_at") and self.now_fn() < datetime.fromisoformat(inst["available_at"]):
+            raise KidQuestError("cooldown")
         task = next((t for t in self.data["tasks"] if t["id"] == inst["task_id"]), None)
         child = self.child(inst["child_id"])
         inst["completed_at"] = self._ts()
@@ -569,8 +576,11 @@ class KidQuestModel:
                     and i["period"] == inst["period"]]
             if len(same) < task["per_day"]:
                 until = date.fromisoformat(inst["valid_until"]) if inst.get("valid_until") else None
-                self._new_instance(task, child["id"], inst["period"],
-                                   date.fromisoformat(inst["date"]), until, inst.get("slot", "any"))
+                nxt = self._new_instance(task, child["id"], inst["period"],
+                                         date.fromisoformat(inst["date"]), until, inst.get("slot", "any"))
+                if task.get("cooldown"):
+                    nxt["available_at"] = (self.now_fn() + timedelta(minutes=int(task["cooldown"]))).isoformat(
+                        timespec="seconds")
         return inst
 
     def _finish(self, inst: dict[str, Any], task: dict[str, Any] | None,
@@ -945,6 +955,9 @@ class KidQuestModel:
         "notify_persistent": bool,
         "parent_title": lambda v: _clean_str(v, 40),
         "parent_names": lambda v: [n for n in (_clean_str(x, 30) for x in (v or [])) if n][:4],
+        "slot_windows": bool,
+        "morning_end": lambda v: _time_or_none(v) or "12:00",
+        "evening_start": lambda v: _time_or_none(v) or "17:00",
         "sidebar": bool,
         "parents": lambda v: [str(x) for x in (v or [])][:20],
     }

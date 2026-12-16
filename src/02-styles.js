@@ -498,5 +498,21 @@ ha-icon{--mdc-icon-size:1em;width:1em;height:1em;display:inline-flex;align-items
 .cele p .note{margin-top:8px}
 .pnames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .prow .pt .old{color:var(--kq-warn);font-weight:850}
+
+/* v1.4: counter tiles, cooldown, later today */
+.rounds{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rounds b{font-size:12.5px;font-weight:900;color:var(--kq-sub);margin-right:2px;font-variant-numeric:tabular-nums}
+.rd{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:transparent;color:#05261b}
+.rd.done{border:0;background:var(--kq-ok);box-shadow:0 4px 10px -4px var(--kq-ok)}
+.rd.pending{border:0;background:color-mix(in srgb,var(--kq-warn) 85%,#000);font-size:11px}
+button.rd{cursor:pointer}
+.check .cnt{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--accent);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px var(--kq-bg)}
+.check.wait{border-style:dashed;border-color:var(--kq-faint);color:var(--kq-sub);cursor:not-allowed}
+.check.wait .ico{opacity:.8;transform:none;width:26px;height:26px}
+.task.cooling{opacity:.75}
+.later{margin-top:16px;padding:12px 14px}
+.later b{display:block;font-size:13px;font-weight:900;color:var(--kq-sub);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.laterlist{display:flex;flex-wrap:wrap;gap:6px}
+.laterlist .chip{font-size:13px;padding:5px 11px;color:var(--kq-text);background:var(--kq-glass2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 `;

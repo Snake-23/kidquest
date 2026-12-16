@@ -1,5 +1,5 @@
 /* KidQuest card – https://github.com/Snake-23/kidquest */
-const KQ_VERSION = "1.3.1";
+const KQ_VERSION = "1.4.0";
 
 const KQ_I18N = {
   de: {
@@ -140,6 +140,12 @@ const KQ_I18N = {
     streak_start: "Schaffe {n} 🔥-Aufgaben und starte eine Serie", streak_start_one: "Schaffe die 🔥-Aufgabe und starte eine Serie",
     s_parent_names: "So nennen euch die Kinder", pn_ph: ["z. B. Mama", "z. B. Papa", "z. B. Oma", "z. B. Opa"], pn_add: "Weitere Person",
     pn_hint: "Erscheint z. B. in „Hol dir deine Belohnung bei {p} ab“. Pro Belohnung kannst du auch festlegen, wer übergibt.",
+    later_today: "Später heute", for_now_done: "Für jetzt alles erledigt!", for_now_sub: "Später kommen noch {n} Aufgaben.", for_now_sub_one: "Später kommt noch eine Aufgabe.",
+    rounds: "{c} von {t}", per_round: "je Mal", again_at: "Wieder ab {t}", e_cooldown: "Noch nicht, die Aufgabe ist gleich wieder dran.",
+    per_day_hint: "Das Kind sieht dafür nur eine Kachel mit Zähler, z. B. „2 von 3“.", cooldown: "Mindestabstand bis zum nächsten Mal", cd_0: "Keiner", cd_h: "{n} Std.",
+    cooldown_hint: "Erst nach dieser Zeit lässt sich die Aufgabe erneut abhaken. So kann niemand dreimal hintereinander tippen.",
+    s_slot_windows: "Tageszeiten nur zur passenden Uhrzeit zeigen", s_slot_windows_hint: "Morgens sieht das Kind nur Morgen-Aufgaben, die Abend-Aufgaben erscheinen erst abends. Verpasstes verschwindet mit dem nächsten Zeitfenster.",
+    s_morning_end: "Morgens endet um", s_evening_start: "Abends beginnt um",
   },
   en: {
     morning: "Good morning", hello: "Hi", evening: "Good evening",
@@ -279,6 +285,12 @@ const KQ_I18N = {
     streak_start: "Finish {n} 🔥 quests to start a streak", streak_start_one: "Finish the 🔥 quest to start a streak",
     s_parent_names: "What the kids call you", pn_ph: ["e.g. Mum", "e.g. Dad", "e.g. Grandma", "e.g. Grandpa"], pn_add: "Add person",
     pn_hint: "Used e.g. in “Pick up your reward from {p}”. You can also choose per reward who hands it over.",
+    later_today: "Later today", for_now_done: "All done for now!", for_now_sub: "{n} more quests are coming later.", for_now_sub_one: "One more quest is coming later.",
+    rounds: "{c} of {t}", per_round: "each", again_at: "Again from {t}", e_cooldown: "Not yet, this quest is back soon.",
+    per_day_hint: "The child sees a single tile with a counter, e.g. “2 of 3”.", cooldown: "Minimum gap until the next time", cd_0: "None", cd_h: "{n} h",
+    cooldown_hint: "The quest can only be ticked off again after this time, so nobody can tap three times in a row.",
+    s_slot_windows: "Only show times of day when they are due", s_slot_windows_hint: "In the morning the child only sees morning quests, evening quests appear in the evening. Missed ones disappear with the next time window.",
+    s_morning_end: "Morning ends at", s_evening_start: "Evening starts at",
   },
 };
 

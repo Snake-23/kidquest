@@ -255,9 +255,17 @@ class KidQuestCard extends HTMLElement {
     else if (r.view === "gate") html = this._renderGate();
     else html = this._renderNoKids();
     this._main.innerHTML = `<div class="${anim ? "anim" : ""}">${html}</div>`;
-    const needTick = (this._data.timers || []).length > 0;
-    if (needTick && !this._tick) this._tick = setInterval(() => { if (!this._modal || this._modal.kind === "cele") this._render(); }, 30000);
-    else if (!needTick && this._tick) { clearInterval(this._tick); this._tick = null; }
+    this._lastSlot = this._slotNow();
+    if (!this._tick) {
+      this._tick = setInterval(() => {
+        if (this._modal && this._modal.kind !== "cele") return;
+        const d = this._data;
+        if (!d) return;
+        const now = new Date();
+        const cooling = d.instances.some((i) => i.status === "open" && i.available_at && new Date(i.available_at) > new Date(now.getTime() - 60000));
+        if ((d.timers || []).length || cooling || this._slotNow() !== this._lastSlot) this._render();
+      }, 30000);
+    }
     this._wireImages(this._main);
     if (r.view === "kid") {
       const prev = this._prevPoints[r.kid.id];
@@ -305,6 +313,60 @@ class KidQuestCard extends HTMLElement {
     });
   }
 
+  _hm(d = new Date()) { return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+  _slotNow() {
+    const s = this._s;
+    const hm = this._hm();
+    const ds = s.day_start || "00:00";
+    if (hm < ds) return "evening"; // after midnight but before the family's new day
+    if (hm < (s.morning_end || "12:00")) return "morning";
+    if (hm < (s.evening_start || "17:00")) return "noon";
+    return "evening";
+  }
+  _win(i) {
+    const t = this._task(i.task_id) || {};
+    if (this._s.slot_windows === false || !i.slot || i.slot === "any" || i.overdue || i.date !== this._data.today || !["daily", "weekdays"].includes(t.schedule)) return "now";
+    const order = { morning: 0, noon: 1, evening: 2 };
+    const c = order[this._slotNow()];
+    const x = order[i.slot];
+    if (x === undefined || x === c) return "now";
+    return x > c ? "later" : "past";
+  }
+  _gkey(i) {
+    const t = this._task(i.task_id) || {};
+    return (t.per_day || 1) > 1 ? `${i.task_id}|${i.child_id}|${i.period}` : i.id;
+  }
+  _tiles(list) {
+    const map = new Map();
+    for (const i of list) {
+      const t = this._task(i.task_id) || { title: "?", icon: "❔" };
+      const key = this._gkey(i);
+      if (!map.has(key)) map.set(key, { key, task: t, insts: [], total: Math.max(1, t.per_day || 1) });
+      map.get(key).insts.push(i);
+    }
+    return [...map.values()].map((g) => {
+      const fin = g.insts.filter((i) => i.status !== "open").sort((a, b) => String(a.completed_at).localeCompare(String(b.completed_at)));
+      g.finished = fin;
+      g.count = Math.min(fin.length, g.total);
+      g.open = g.insts.find((i) => i.status === "open") || null;
+      if (g.total === 1) g.status = g.insts[0].status;
+      else g.status = g.count >= g.total || !g.open ? (fin.some((i) => i.status === "pending") ? "pending" : "done") : "open";
+      g.first = g.open || fin[fin.length - 1] || g.insts[0];
+      return g;
+    });
+  }
+  _relevant(kid) {
+    // Open quests whose time window is over are missed: they disappear and no longer count.
+    return this._kidInstances(kid).filter((i) => !(i.status === "open" && this._win(i) === "past"));
+  }
+  _progress(kid) {
+    const rel = this._relevant(kid);
+    const tiles = this._tiles(rel);
+    const total = tiles.reduce((n, g) => n + g.total, 0);
+    const done = tiles.reduce((n, g) => n + g.count, 0);
+    return { rel, tiles, total, done, pct: total ? Math.round((done / total) * 100) : 100 };
+  }
+
   _group(inst) {
     const task = this._task(inst.task_id) || {};
     if (inst.overdue) return "overdue";
@@ -338,17 +400,18 @@ class KidQuestCard extends HTMLElement {
   }
 
   _renderKid(kid, back) {
-    const list = this._kidInstances(kid);
-    const total = list.length;
-    const doneN = list.filter((i) => i.status !== "open").length;
-    const pct = total ? Math.round((doneN / total) * 100) : 100;
+    const prog = this._progress(kid);
+    const list = prog.rel;
+    const total = prog.total;
+    const doneN = prog.done;
+    const pct = prog.pct;
     const msgs = this.t("keep_going");
     const msg = total === 0 ? this.t("no_tasks_sub") : doneN === total ? this.t("all_done_sub") : msgs[Math.min(msgs.length - 1, Math.floor((doneN / total) * msgs.length))];
     const tabs = [["tasks", "🗺️", this.t("tasks")], ["shop", "🎁", this.t("shop")], ["trophies", "🏆", this.t("trophies")]];
     let body = "";
     if (this._tab === "shop") body = this._kidShop(kid);
     else if (this._tab === "trophies") body = this._kidTrophies(kid);
-    else body = this._kidTasks(kid, list);
+    else body = this._kidTasks(kid, list.filter((i) => this._win(i) === "now"), list.filter((i) => this._win(i) === "later"));
     return `${this._header(kid, back)}
       <div class="prog glass">
         <div class="ring ${total && doneN === total ? "done" : ""}" style="--p:${pct}"><span>${total && doneN === total ? "🏆" : `${pct}%`}</span></div>
@@ -362,14 +425,14 @@ class KidQuestCard extends HTMLElement {
 
   _streakBar(kid, list) {
     const today = this._data.today;
-    const st = list.filter((i) => { const t = this._task(i.task_id) || {}; return t.streak !== false && ["daily", "weekdays"].includes(t.schedule) && i.date === today && i.valid_until === today; });
+    const st = this._tiles(list.filter((i) => { const t = this._task(i.task_id) || {}; return t.streak !== false && ["daily", "weekdays"].includes(t.schedule) && i.date === today && i.valid_until === today; }));
     if (!st.length) return "";
-    const done = st.filter((i) => i.status !== "open").length;
+    const done = st.filter((g) => g.status !== "open").length;
     const left = st.length - done;
     const n = kid.streak || 0;
     const msg = left === 0 ? this.t("streak_safe", { n: n + 1 }) : n > 0 ? this._plural("streak_keep", left).replace("{d}", n) : this._plural("streak_start", left);
     return `<div class="streakbar glass ${left === 0 ? "safe" : ""}"><span class="flame">🔥</span><div class="grow"><b>${msg}</b>
-      <div class="dots">${st.map((i) => `<i class="${i.status !== "open" ? "on" : ""}" title="${kqEsc((this._task(i.task_id) || {}).title || "")}"></i>`).join("")}</div></div>${n > 0 ? `<span class="snum">${n}</span>` : ""}</div>`;
+      <div class="dots">${st.map((g) => `<i class="${g.status !== "open" ? "on" : ""}" title="${kqEsc(g.task.title || "")}"></i>`).join("")}</div></div>${n > 0 ? `<span class="snum">${n}</span>` : ""}</div>`;
   }
 
   _timersFor(kidId) { return (this._data.timers || []).filter((t) => !kidId || t.child_id === kidId); }
@@ -380,46 +443,68 @@ class KidQuestCard extends HTMLElement {
     return `<div class="timers">${ts.map((t) => { const st = this._hass.states[t.entity_id]; const n = (st && st.attributes.friendly_name) || t.entity_id; return `<div class="timerban glass"><span class="em">${this._emojiOrImg(t.icon || "⏱️")}</span><div class="grow"><b>${kqEsc(t.name)}</b><small>${kqEsc(n)}</small></div><span class="tleft">${this.t("mins_left", { n: this._minsLeft(t) })}</span></div>`; }).join("")}</div>`;
   }
 
-  _kidTasks(kid, list) {
-    if (!list.length) return `<div class="empty"><div class="big">🌈</div><h2>${this.t("no_tasks")}</h2><p>${this.t("no_tasks_sub")}</p></div>`;
+  _kidTasks(kid, list, later = []) {
+    const laterTiles = this._tiles(later);
+    if (!list.length && !laterTiles.length) return `<div class="empty"><div class="big">🌈</div><h2>${this.t("no_tasks")}</h2><p>${this.t("no_tasks_sub")}</p></div>`;
     const order = ["overdue", "morning", "noon", "evening", "any", "week", "month", "once"];
     const groups = {};
-    for (const i of list) (groups[this._group(i)] ||= []).push(i);
+    for (const g of this._tiles(list)) (groups[this._group(g.first)] ||= []).push(g);
     const rank = { open: 0, pending: 1, done: 2 };
     let html = "";
-    const allDone = list.every((i) => i.status !== "open");
-    if (allDone) html += `<div class="empty" style="padding:18px 10px 6px"><div class="big">🏆</div><h2>${this.t("all_done")}</h2><p>${this.t("all_done_sub")}</p></div>`;
+    const allDone = Object.values(groups).every((gs) => gs.every((g) => g.status !== "open"));
+    if (allDone && laterTiles.length) html += `<div class="empty" style="padding:18px 10px 6px"><div class="big">👍</div><h2>${this.t("for_now_done")}</h2><p>${this._plural("for_now_sub", laterTiles.length)}</p></div>`;
+    else if (allDone) html += `<div class="empty" style="padding:18px 10px 6px"><div class="big">🏆</div><h2>${this.t("all_done")}</h2><p>${this.t("all_done_sub")}</p></div>`;
     for (const g of order) {
       const items = groups[g];
       if (!items) continue;
-      items.sort((a, b) => rank[a.status] - rank[b.status] || String(a.due_time || "99").localeCompare(String(b.due_time || "99")));
+      items.sort((a, b) => rank[a.status] - rank[b.status] || String(a.first.due_time || "99").localeCompare(String(b.first.due_time || "99")));
       const em = { overdue: "⏰", morning: "🌅", noon: "☀️", evening: "🌙", any: "✨", week: "📅", month: "🗓️", once: "⭐" }[g];
-      html += `<div class="sect ${g === "overdue" ? "overdue" : ""}">${em} ${this.t("slot_" + g)}<span class="line"></span></div><div class="tasks">${items.map((i) => this._taskTile(i)).join("")}</div>`;
+      html += `<div class="sect ${g === "overdue" ? "overdue" : ""}">${em} ${this.t("slot_" + g)}<span class="line"></span></div><div class="tasks">${items.map((t) => this._taskTile(t)).join("")}</div>`;
+    }
+    if (laterTiles.length) {
+      const sem = { morning: "🌅", noon: "☀️", evening: "🌙" };
+      html += `<div class="later glass"><b>🕒 ${this.t("later_today")}</b><div class="laterlist">${laterTiles.map((g) => `<span class="chip">${sem[g.first.slot] || ""} ${this._iconInline(g.task.icon)}${kqEsc(g.task.title)}</span>`).join("")}</div></div>`;
     }
     return html;
   }
 
-  _taskTile(i) {
-    const task = this._task(i.task_id) || { title: "?", icon: "❔" };
-    const now = new Date();
-    const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const late = i.status === "open" && i.due_time && i.date === this._data.today && hm > i.due_time;
+  _taskTile(g) {
+    const task = g.task;
+    const i = g.first;
+    const multi = g.total > 1;
+    const st = g.status;
+    const hm = this._hm();
+    const late = st === "open" && i.due_time && i.date === this._data.today && hm > i.due_time;
+    const waitUntil = st === "open" && g.open && g.open.available_at && new Date(g.open.available_at) > new Date() ? new Date(g.open.available_at) : null;
     const chips = [];
-    if (i.points) chips.push(`<span class="chip pts">+${i.points} ${kqEsc(this._cur)}</span>`);
-    if (task.streak !== false && ["daily", "weekdays"].includes(task.schedule) && i.status === "open") chips.push(`<span class="chip fire">🔥 ${this.t("streak_chip")}</span>`);
+    if (i.points) chips.push(`<span class="chip pts">+${i.points} ${kqEsc(this._cur)}${multi ? " " + this.t("per_round") : ""}</span>`);
+    if (task.streak !== false && ["daily", "weekdays"].includes(task.schedule) && st === "open") chips.push(`<span class="chip fire">🔥 ${this.t("streak_chip")}</span>`);
     if (this._rating(task) !== "none" && i.status !== "done") {
       const best = Math.max(0, ...this._ratingLevels(task).map((l) => l.bonus));
       if (best) chips.push(`<span class="chip pts">🏅 ${this.t("bonus_upto", { n: `+${best} ${kqEsc(this._cur)}` })}</span>`);
     }
-    if (i.grade) chips.push(`<span class="chip ok">🏅 ${kqEsc(this._levelText(task, i.grade, i.level_label))}${i.bonus ? ` · +${i.bonus} ${kqEsc(this._cur)}` : ""}</span>`);
-    if (i.status === "pending") chips.push(`<span class="chip wait">⏳ ${this.t("waiting")}</span>`);
-    else if (i.status === "done") chips.push(`<span class="chip ok">✓ ${this.t("done")}</span>`);
+    if (!multi && i.grade) chips.push(`<span class="chip ok">🏅 ${kqEsc(this._levelText(task, i.grade, i.level_label))}${i.bonus ? ` · +${i.bonus} ${kqEsc(this._cur)}` : ""}</span>`);
+    if (waitUntil) chips.push(`<span class="chip wait">⏳ ${this.t("again_at", { t: this._hm(waitUntil) })}</span>`);
+    else if (st === "pending") chips.push(`<span class="chip wait">⏳ ${this.t("waiting")}</span>`);
+    else if (st === "done") chips.push(`<span class="chip ok">✓ ${this.t("done")}</span>`);
     else if (i.due_time) chips.push(`<span class="chip ${late ? "late" : ""}">🕒 ${this.t("until", { t: i.due_time })}${late ? " · " + this.t("late") : ""}</span>`);
-    const icon = i.status === "pending" ? "hourglass" : "check";
-    return `<div class="task ${i.status}${i.overdue ? " overdue" : ""}" data-inst="${i.id}">
+    let rounds = "";
+    if (multi) {
+      const dots = [];
+      for (let n = 0; n < g.total; n++) {
+        const f = g.finished[n];
+        dots.push(f ? `<button class="rd ${f.status}" data-act="undo-ask" data-id="${f.id}" aria-label="${n + 1}">${f.status === "pending" ? "⏳" : "✓"}</button>` : `<span class="rd"></span>`);
+      }
+      rounds = `<div class="rounds"><b>${this.t("rounds", { c: g.count, t: g.total })}</b>${dots.join("")}</div>`;
+    }
+    let btn;
+    if (st === "open" && waitUntil) btn = `<button class="check wait" disabled aria-label="${kqEsc(task.title)}">${this._icon("clock")}</button>`;
+    else if (st === "open" && g.open) btn = `<button class="check" data-act="complete" data-id="${g.open.id}" aria-label="${kqEsc(task.title)}">${this._icon("check")}${multi ? `<span class="cnt">${g.count + 1}</span>` : ""}</button>`;
+    else { const last = g.finished[g.finished.length - 1] || i; btn = `<button class="check" data-act="undo-ask" data-id="${last.id}" aria-label="${kqEsc(task.title)}">${this._icon(st === "pending" ? "hourglass" : "check")}</button>`; }
+    return `<div class="task ${st}${i.overdue ? " overdue" : ""}${multi ? " multi" : ""}${waitUntil ? " cooling" : ""}" data-g="${kqEsc(g.key)}">
       <div class="ti">${this._emojiOrImg(task.icon)}</div>
-      <div class="grow"><h3>${kqEsc(task.title)}</h3>${task.description ? `<p class="desc">${kqEsc(task.description)}</p>` : ""}<div class="meta">${chips.join("")}</div></div>
-      <button class="check" data-act="${i.status === "open" ? "complete" : "undo-ask"}" data-id="${i.id}" aria-label="${kqEsc(task.title)}">${this._icon(icon)}</button>
+      <div class="grow"><h3>${kqEsc(task.title)}</h3>${task.description ? `<p class="desc">${kqEsc(task.description)}</p>` : ""}<div class="meta">${chips.join("")}</div>${rounds}</div>
+      ${btn}
     </div>`;
   }
 
@@ -518,10 +603,11 @@ class KidQuestCard extends HTMLElement {
     const d = this._data;
     return `<header class="famhead glass"><button class="logo" data-hold="parent">${KQ_LOGO(40)}</button><h1 class="grow">${d.me && d.me.is_parent ? this.t("family") : this.t("who_are_you")}</h1>${this._parentBtn()}</header>
       <div class="kids">${d.children.map((k) => {
-        const list = this._kidInstances(k);
-        const done = list.filter((i) => i.status !== "open").length;
-        const pct = list.length ? Math.round((done / list.length) * 100) : 100;
-        const next = list.filter((i) => i.status === "open").slice(0, 3).map((i) => this._task(i.task_id)).filter(Boolean);
+        const pr = this._progress(k);
+        const list = { length: pr.total };
+        const done = pr.done;
+        const pct = pr.pct;
+        const next = pr.tiles.filter((g) => g.status === "open" && this._win(g.first) === "now").slice(0, 3).map((g) => g.task);
         return `<button class="kidtile glass" style="--c:${kqEsc(k.color)}" data-act="pick" data-id="${k.id}">
           <div class="row">${this._avatar(k)}<div class="grow"><h2>${kqEsc(k.name)}</h2><div class="kpts">${kqEsc(this._cur)} ${k.points}${k.streak ? ` <span class="pill fire">${this._icon("fire")}${k.streak}</span>` : ""}</div></div>
           <div class="ring ${list.length && done === list.length ? "done" : ""}" style="--p:${pct}"><span>${list.length && done === list.length ? "🏆" : `${done}/${list.length}`}</span></div></div>
@@ -601,9 +687,10 @@ class KidQuestCard extends HTMLElement {
       }).join("")}</div>`;
     }
     const right = `<div class="panel glass"><h2>👨‍👩‍👧 ${this.t("kids_today")}</h2>${d.children.map((k) => {
-      const list = this._kidInstances(k);
-      const done = list.filter((i) => i.status !== "open").length;
-      const pct = list.length ? Math.round((done / list.length) * 100) : 100;
+      const pr = this._progress(k);
+      const list = { length: pr.total };
+      const done = pr.done;
+      const pct = pr.pct;
       return `<div class="kidmini" style="--accent:${kqEsc(k.color)}">${this._avatar(k)}
         <div class="grow"><b style="font-weight:900">${kqEsc(k.name)}</b><div class="sub" style="font-weight:800;font-size:13px">${kqEsc(this._cur)} ${k.points}${k.streak ? ` · 🔥 ${k.streak}` : ""}</div>
         <div class="quick" style="margin-top:6px"><button class="btn small" data-act="pts" data-id="${k.id}" data-v="-1">−1</button><button class="btn small" data-act="pts" data-id="${k.id}" data-v="1">+1</button><button class="btn small" data-act="pts" data-id="${k.id}" data-v="5">+5</button><button class="btn small" data-act="pts-ask" data-id="${k.id}">${this.t("points_custom")}</button></div></div>
@@ -697,6 +784,8 @@ class KidQuestCard extends HTMLElement {
       <div class="field"><label>${this.t("s_parent_names")}</label><div class="pnames">${(() => { const n = [...this._parentNames()]; while (n.length < Math.max(2, this._pnExtra || 0)) n.push(""); return n.slice(0, 4).map((v, i) => `<input class="inp" maxlength="30" data-pn="${i}" value="${kqEsc(v)}" placeholder="${kqEsc(this.t("pn_ph")[i] || "")}">`).join(""); })()}</div>
         ${this._parentNames().length < 4 ? `<button class="btn small" style="margin-top:8px" data-act="pn-add">${this._icon("plus")}${this.t("pn_add")}</button>` : ""}<small class="sub hint">${this.t("pn_hint", { p: kqEsc(this._parents()) })}</small></div>
       ${this._tg("approval_required", this.t("s_approval"))}${this._tg("kid_undo", this.t("s_kid_undo"))}${this._tg("shop_lock", this.t("s_shop_lock"))}${this._tg("carry_over", this.t("s_carry"))}
+      ${this._tg("slot_windows", this.t("s_slot_windows"), this.t("s_slot_windows_hint"))}
+      ${s.slot_windows !== false ? `<div class="cols2"><div class="field"><label>🌅 ${this.t("s_morning_end")}</label><input class="inp" type="time" data-s="morning_end" value="${kqEsc(s.morning_end || "12:00")}"></div><div class="field"><label>🌙 ${this.t("s_evening_start")}</label><input class="inp" type="time" data-s="evening_start" value="${kqEsc(s.evening_start || "17:00")}"></div></div>` : ""}
       <div class="cols2" style="margin-top:8px"><div class="field"><label>${this.t("s_day_start")}</label><input class="inp" type="time" data-s="day_start" value="${kqEsc(s.day_start)}"></div><div></div>
       <div class="field"><label>${this.t("s_streak_days")}</label><input class="inp" type="number" min="0" data-s="streak_days" value="${s.streak_days}"></div>
       <div class="field"><label>${this.t("s_streak_bonus")}</label><input class="inp" type="number" min="0" data-s="streak_bonus" value="${s.streak_bonus}"></div></div></div>`;
@@ -921,11 +1010,12 @@ class KidQuestCard extends HTMLElement {
       ${d.schedule === "weekdays" ? `<div class="field"><div class="seg">${days.map((n, i) => `<button class="${d.days.includes(i) ? "on" : ""}" data-act="toggle-day" data-v="${i}">${n}</button>`).join("")}</div></div>` : ""}
       ${d.schedule === "monthly" ? `<div class="field"><label>${this.t("day_of_month")}</label>${this._stepper("day_of_month", d.day_of_month, 1)}</div>` : ""}
       ${["daily", "weekdays"].includes(d.schedule) ? `<div class="field"><label>${this.t("time_of_day")}</label><div class="seg">${[["any", "✨ " + this.t("slot_any_l")], ["morning", "🌅 " + this.t("slot_morning")], ["noon", "☀️ " + this.t("slot_noon")], ["evening", "🌙 " + this.t("slot_evening")]].map(([v, l]) => `<button class="${d.slots.includes(v) ? "on" : ""}" data-act="toggle-slot" data-v="${v}">${l}</button>`).join("")}</div><small class="sub hint">${this.t("slots_hint")}</small></div>` : ""}
+      <div class="field"><label>${this.t("per_day")}</label>${this._stepper("per_day", d.per_day, 1)}${Number(d.per_day) > 1 ? `<small class="sub hint">${this.t("per_day_hint")}</small>
+        <label class="lbl" style="margin-top:10px;display:block">${this.t("cooldown")}</label><div class="seg" style="margin-top:6px">${[[0, this.t("cd_0")], [30, "30 " + this.t("min")], [60, this.t("cd_h", { n: 1 })], [120, this.t("cd_h", { n: 2 })], [180, this.t("cd_h", { n: 3 })], [240, this.t("cd_h", { n: 4 })]].map(([v, l]) => `<button class="${Number(d.cooldown || 0) === v ? "on" : ""}" data-act="set" data-f="cooldown" data-v="${v}">${l}</button>`).join("")}</div><small class="sub hint">${this.t("cooldown_hint")}</small>` : ""}</div>
       ${["daily", "weekdays"].includes(d.schedule) ? `<div class="field">${this._toggleF("streak", "🔥 " + this.t("streak_toggle"), d.streak, this.t("streak_hint"))}</div>` : ""}
       ${this._ratingFields(d)}
       <details class="adv" ${d._adv ? "open" : ""} data-adv><summary>${this.t("advanced")}</summary>
         <div class="cols2"><div class="field"><label>${this.t("due_time")}</label><input class="inp" type="time" data-f="due_time" value="${kqEsc(d.due_time || "")}"></div>
-        <div class="field"><label>${this.t("per_day")}</label>${this._stepper("per_day", d.per_day, 1)}</div>
         <div class="field"><label>${this.t("penalty")}</label>${this._stepper("penalty", d.penalty)}</div>
         </div>
         ${this._toggleF("approval_on", this.t("approval_toggle"), d.approval_on, (d.rating || "none") !== "none" ? this.t("approval_rating_hint") : this.t("approval_hint"))}
@@ -1289,7 +1379,7 @@ class KidQuestCard extends HTMLElement {
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     this._render();
-    const tile = this._main.querySelector(`[data-inst="${id}"]`);
+    const tile = [...this._main.querySelectorAll("[data-g]")].find((x) => x.dataset.g === this._gkey(inst));
     if (tile) tile.classList.add("pop");
     this._celebrate(x, y, needs ? 40 : 90);
     if (!needs && inst.points) this._fly(x, y, `+${inst.points} ${this._cur}`);
@@ -1316,7 +1406,7 @@ class KidQuestCard extends HTMLElement {
       schedule: d.schedule, days: d.days, day_of_month: Number(d.day_of_month) || 1, slots: ["daily", "weekdays"].includes(d.schedule) ? d.slots : ["any"],
       rating: d.rating || "none", grade_bonus: d.grade_bonus || {}, stars_bonus: d.stars_bonus || {},
       custom_levels: (d.custom_levels || []).filter((l) => String(l.label || "").trim()),
-      due_time: d.due_time || null, per_day: Number(d.per_day) || 1, penalty: Number(d.penalty) || 0, approval: d.approval_on ? "yes" : "no", streak: d.streak !== false,
+      due_time: d.due_time || null, per_day: Number(d.per_day) || 1, cooldown: Number(d.per_day) > 1 ? Number(d.cooldown) || 0 : 0, penalty: Number(d.penalty) || 0, approval: d.approval_on ? "yes" : "no", streak: d.streak !== false,
       required: !!d.required, active: !!d.active,
     };
     if (!String(payload.title || "").trim()) { this._toast(this.t("e_title_required"), true); return; }

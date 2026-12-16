@@ -16,7 +16,8 @@ Deutsch 🇩🇪 · English 🇬🇧 · <a href="#english">English version below
 - **Eine Karte für alles.** Die Karte erkennt, wer davor sitzt: Eltern sehen die Familienübersicht mit Elternbereich, ein Kind mit eigenem Benutzer sieht nur seine eigenen Aufgaben.
 - **Sofort in der Seitenleiste.** Nach der Einrichtung steht KidQuest ohne eine einzige Zeile YAML in der Seitenleiste.
 - **Elternbereich in einer Sekunde.** Über das 🔒 oben rechts oder durch langes Drücken auf Logo bzw. Avatar. Auf dem Kinder-Tablet schützt ein Eltern-PIN, die Prüfung passiert auf dem Server.
-- **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben. Eine Aufgabe kann **mehreren Tageszeiten** gehören, z. B. Zähne putzen morgens und abends.
+- **Aufgaben, die mitdenken:** täglich, an bestimmten Wochentagen, wöchentlich, monatlich oder einmalig, mit Uhrzeit, Pflichtaufgaben, mehrfach pro Tag und optionalem Abzug bei verpassten Aufgaben. Eine Aufgabe kann **mehreren Tageszeiten** gehören, z. B. Zähne putzen morgens und abends. Das Kind sieht jede Tageszeit erst, wenn sie dran ist, mit einer kleinen Vorschau „Später heute“.
+- **Mehrmals am Tag ohne Kachel-Flut:** Spülmaschine 3× am Tag ist eine einzige Kachel mit Zähler („2 von 3“). Optional mit Mindestabstand, z. B. erst nach 2 Stunden wieder abhakbar.
 - **Bonus nach Bewertung 🏅:** Beim Freigeben bewertest du die Aufgabe und KidQuest gibt automatisch Extrapunkte. Wahlweise per Schulnote (Arbeitsblatt, Test), mit 1 bis 5 Sternen (Zimmer aufräumen, Tisch decken) oder mit eigenen Stufen wie „Blitzblank“ oder „Ohne Erinnerung“.
 - **Über 300 Symbole mit Suche:** Einfach „Hund“, „Zähne“ oder „Fußball“ eintippen. Eigene Emojis und Home-Assistant-Symbole (`mdi:…`) gehen auch.
 - **Serien-Bonus 🔥** für mehrere Tage am Stück. Du legst fest, welche Aufgaben für die Serie zählen. Das Kind sieht sie mit 🔥 markiert und einen Serien-Balken, wie viele noch fehlen. Dazu Wochen-Rangliste für Geschwister, Konfetti und Töne beim Abhaken.
@@ -283,6 +284,11 @@ Everything (card, setup wizard, options, notifications, services) is available i
 License: MIT
 
 ## Changelog
+
+**1.4.0**
+- Aufgaben, die mehrmals am Tag vergeben sind, erscheinen als eine Kachel mit Zähler („2 von 3“) statt als mehrere Kacheln
+- Optionaler Mindestabstand pro Aufgabe (30 Min. bis 4 Std.): danach zeigt die Kachel „Wieder ab 14:30“
+- Tageszeiten nur zur passenden Uhrzeit: Morgen-Aufgaben bis 12 Uhr, Abend-Aufgaben ab 17 Uhr (einstellbar), Vorschau „Später heute“, Verpasstes verschwindet mit dem nächsten Zeitfenster
 
 **1.3.1**
 - Aufgaben vom Vortag werden dem Kind nicht mehr angezeigt und zählen nicht mehr beim Tagesfortschritt mit, außer „Unerledigtes in den nächsten Tag mitnehmen“ ist eingeschaltet

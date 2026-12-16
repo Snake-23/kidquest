@@ -231,3 +231,21 @@ def test_no_carry_over_by_default():
     assert any(i.get("overdue") for i in m.data["instances"])
     m.update_settings({"carry_over": False})
     assert not any(i["status"] == "open" and i["valid_until"] < m.today().isoformat() for i in m.data["instances"])
+
+
+def test_cooldown_between_rounds():
+    m, clock = make(approval_required=False)
+    kid = m.add_child("Lio")
+    t = m.add_task({"title": "Spülmaschine", "points": 1, "per_day": 3, "cooldown": 120})
+    first = m.data["instances"][0]
+    m.complete(first["id"])
+    nxt = next(i for i in m.data["instances"] if i["status"] == "open")
+    assert nxt["available_at"]
+    with pytest.raises(KidQuestError) as err:
+        m.complete(nxt["id"])
+    assert err.value.key == "cooldown"
+    clock.dt += timedelta(minutes=121)
+    m.complete(nxt["id"])
+    assert kid["points"] == 2
+    m.update_settings({"morning_end": "11:30", "slot_windows": False})
+    assert m.settings["morning_end"] == "11:30" and m.settings["slot_windows"] is False
